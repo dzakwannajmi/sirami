@@ -5,6 +5,26 @@ import type { DeviceStatus } from "../types/device.js";
 
 export const sensorRoutes = new Hono();
 
+// Optional shared-secret check for the ESP32's ingestion endpoint.
+// Unlike /control/pump (a Supabase Auth session), the caller here is
+// firmware, not a logged-in browser, so it needs a different
+// mechanism (see docs/progress/project-status.md for why this is
+// opt-in rather than always-on): set DEVICE_API_KEY in apps/api/.env
+// and have the ESP32 send it as the X-Device-Key header to require
+// it. Left unset (the default, matching every deployment so far),
+// this check is skipped entirely so existing firmware keeps working
+// unchanged -- enforcing it unconditionally would have started
+// rejecting every reading from Najmi's actual physical device the
+// moment this shipped, with no way for him to fix it except editing
+// firmware that lives outside this repo.
+function isDeviceKeyValid(providedKey: string | undefined): boolean {
+  const expectedKey = process.env.DEVICE_API_KEY;
+  if (!expectedKey) {
+    return true;
+  }
+  return providedKey === expectedKey;
+}
+
 function isValidSensorReadingInput(body: unknown): body is SensorReadingInput {
   if (typeof body !== "object" || body === null) {
     return false;
@@ -60,6 +80,10 @@ async function applyAutoPumpDecision(soilMoisture: number): Promise<void> {
 
 // ESP32 posts a new reading here after each sensor cycle.
 sensorRoutes.post("/", async (c) => {
+  if (!isDeviceKeyValid(c.req.header("X-Device-Key"))) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
   let body: unknown;
 
   try {
