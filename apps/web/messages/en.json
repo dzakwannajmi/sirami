@@ -89,7 +89,8 @@
     "dashboard": "Dashboard",
     "team": "Team",
     "simulation": "Simulation",
-    "logout": "Log out"
+    "logout": "Log out",
+    "theme": "Toggle theme"
   },
   "login": {
     "title": "Welcome Back",

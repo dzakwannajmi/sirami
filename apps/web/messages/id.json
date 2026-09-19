@@ -89,7 +89,8 @@
     "dashboard": "Dasbor",
     "team": "Tim",
     "simulation": "Simulasi",
-    "logout": "Keluar"
+    "logout": "Keluar",
+    "theme": "Ganti tema"
   },
   "login": {
     "title": "Selamat Datang Kembali",

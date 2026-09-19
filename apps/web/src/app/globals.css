@@ -126,37 +126,31 @@
 }
 
 .dark {
-  --background: oklch(0.147 0.004 49.3);
-  --foreground: oklch(0.986 0.002 67.8);
-  --card: oklch(0.214 0.009 43.1);
-  --card-foreground: oklch(0.986 0.002 67.8);
-  --popover: oklch(0.214 0.009 43.1);
-  --popover-foreground: oklch(0.986 0.002 67.8);
-  --primary: oklch(0.922 0.005 34.3);
-  --primary-foreground: oklch(0.214 0.009 43.1);
-  --secondary: oklch(0.268 0.011 36.5);
-  --secondary-foreground: oklch(0.986 0.002 67.8);
-  --muted: oklch(0.268 0.011 36.5);
-  --muted-foreground: oklch(0.714 0.014 41.2);
-  --accent: oklch(0.268 0.011 36.5);
-  --accent-foreground: oklch(0.986 0.002 67.8);
-  --destructive: oklch(0.65 0.14 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.547 0.021 43.1);
-  --chart-1: oklch(0.868 0.007 39.5);
-  --chart-2: oklch(0.547 0.021 43.1);
-  --chart-3: oklch(0.438 0.017 39.3);
-  --chart-4: oklch(0.367 0.016 35.7);
-  --chart-5: oklch(0.268 0.011 36.5);
-  --sidebar: oklch(0.214 0.009 43.1);
-  --sidebar-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-accent: oklch(0.268 0.011 36.5);
-  --sidebar-accent-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.547 0.021 43.1);
+  /* Dark counterpart of the Supabase-style palette above (wired up
+     19 Sep 2026 -- next-themes was already installed but had no
+     ThemeProvider/toggle, and this block was still the ORIGINAL
+     shadcn boilerplate dark palette, untouched since before the
+     Fase 5 redesign, so it no longer matched :root at all (generic
+     zinc/stone oklch tones vs. the neutral+emerald system above).
+     Only the "leaf" tokens are set here: --secondary/--muted/
+     --accent/--chart-N/--sidebar-N and every *-foreground token that
+     is `var(--foreground)` in :root all derive from --background/
+     --foreground through the same color-mix()/var() formulas already
+     defined there, so redeclaring them here would just duplicate
+     those formulas -- CSS resolves var() against whichever value
+     wins the cascade for THIS element, so they recompute correctly
+     for dark automatically. --brand/--brand-hover/--brand-foreground
+     are deliberately NOT overridden: same emerald CTA in both
+     themes, a common dashboard convention, and it reads fine on a
+     dark canvas without adjustment. */
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --card: #171717;
+  --popover: #171717;
+  --primary-foreground: var(--background);
+  --destructive: oklch(0.7 0.17 27);
+  --border: #2e2e2e;
+  --input: #2e2e2e;
 }
 
 @layer base {

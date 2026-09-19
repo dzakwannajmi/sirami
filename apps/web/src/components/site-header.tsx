@@ -1,6 +1,7 @@
 "use client"
 
-import { LogOutIcon } from "lucide-react"
+import { LogOutIcon, MoonIcon, SunIcon } from "lucide-react"
+import { useTheme } from "next-themes"
 import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
@@ -13,10 +14,15 @@ import { supabase } from "@/lib/supabase/client"
 export function SiteHeader() {
   const t = useTranslations("nav")
   const router = useRouter()
+  const { resolvedTheme, setTheme } = useTheme()
 
   async function handleLogout() {
     await supabase.auth.signOut()
     router.replace("/login")
+  }
+
+  function toggleTheme() {
+    setTheme(resolvedTheme === "dark" ? "light" : "dark")
   }
 
   return (
@@ -30,6 +36,20 @@ export function SiteHeader() {
         <h1 className="text-base font-medium">Sirami</h1>
         <div className="ml-auto flex items-center gap-1">
           <LanguageSwitcher />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("theme")}
+            onClick={toggleTheme}
+          >
+            {/* CSS-only swap driven by the .dark class next-themes
+                toggles on <html> -- avoids a client-only "mounted"
+                state just to dodge the server/client render
+                mismatch a JS-driven icon choice would otherwise
+                need before hydration settles. */}
+            <SunIcon className="dark:hidden" />
+            <MoonIcon className="hidden dark:block" />
+          </Button>
           <Button
             variant="ghost"
             size="icon"
