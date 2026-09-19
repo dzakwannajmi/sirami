@@ -27,7 +27,18 @@
       "on": "Menyala",
       "off": "Mati",
       "turnOn": "Nyalakan Pompa",
-      "turnOff": "Matikan Pompa"
+      "turnOff": "Matikan Pompa",
+      "mode": {
+        "label": "Mode",
+        "auto": "Otomatis",
+        "manual": "Manual"
+      },
+      "threshold": {
+        "label": "Ambang Tanah Kering",
+        "description": "Pompa otomatis menyala kalau kelembaban tanah di bawah nilai ini (%)",
+        "save": "Simpan",
+        "saved": "Ambang batas disimpan"
+      }
     },
     "history": {
       "title": "Riwayat Data Sensor",
@@ -57,6 +68,16 @@
       "previousPage": "Halaman sebelumnya",
       "nextPage": "Halaman berikutnya",
       "lastPage": "Halaman terakhir"
+    },
+    "activityLog": {
+      "title": "Log Aktivitas Pompa",
+      "empty": "Belum ada aktivitas pompa",
+      "turnedOn": "Pompa menyala",
+      "turnedOff": "Pompa mati",
+      "source": {
+        "manual": "Manual",
+        "auto": "Otomatis"
+      }
     }
   },
   "languageSwitcher": {

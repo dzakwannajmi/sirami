@@ -1,6 +1,7 @@
 import { supabase } from "./client";
 import type { DeviceStatus } from "@/types/device";
 import type { SensorReading } from "@/types/sensor";
+import type { PumpActivity } from "@/types/pumpActivity";
 
 export async function getLatestSensorReading(): Promise<SensorReading | null> {
   const { data, error } = await supabase
@@ -49,4 +50,21 @@ export async function getDeviceStatus(): Promise<DeviceStatus | null> {
   }
 
   return data;
+}
+
+// Latest pump state changes (manual toggles and auto-decision flips),
+// newest first. Capped at `limit` rows -- this is a supplementary log
+// next to the sensor history table, not a paginated archive.
+export async function getPumpActivity(limit: number): Promise<PumpActivity[]> {
+  const { data, error } = await supabase
+    .from("pump_activity")
+    .select("*")
+    .order("changed_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    throw new Error(`Failed to fetch pump activity: ${error.message}`);
+  }
+
+  return data ?? [];
 }

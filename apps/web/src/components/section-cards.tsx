@@ -9,10 +9,13 @@ import { useDeviceStatus } from "@/hooks/useDeviceStatus"
 import { useSensorData } from "@/hooks/useSensorData"
 import { useTogglePump } from "@/hooks/useTogglePump"
 
-// Placeholder threshold until the real ESP32 soil sensor is calibrated.
-// Below this soil_moisture percentage, the dashboard reports the soil
-// as dry. Needs Najmi to confirm once the sensor's real range is known.
-const SOIL_MOISTURE_DRY_THRESHOLD = 30
+// Fallback while device_status is still loading. Once loaded, the
+// real value (device_status.dry_threshold) drives both this badge and
+// the auto pump decision in apps/api -- a single source of truth,
+// configurable from PumpSettingsCard, not two hardcoded constants
+// that could drift apart. Needs Najmi to confirm once the ESP32 soil
+// sensor's real range is known.
+const DEFAULT_DRY_THRESHOLD = 30
 
 export function SectionCards() {
   const t = useTranslations("dashboard")
@@ -21,8 +24,8 @@ export function SectionCards() {
   const togglePump = useTogglePump()
 
   const sensorData = sensorQuery.data
-  const isSoilDry =
-    sensorData != null && sensorData.soil_moisture < SOIL_MOISTURE_DRY_THRESHOLD
+  const dryThreshold = deviceQuery.data?.dry_threshold ?? DEFAULT_DRY_THRESHOLD
+  const isSoilDry = sensorData != null && sensorData.soil_moisture < dryThreshold
   const isOnline = deviceQuery.data?.is_online ?? false
   const isPumpOn = deviceQuery.data?.pump_on ?? false
 

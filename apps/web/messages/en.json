@@ -27,7 +27,18 @@
       "on": "Running",
       "off": "Off",
       "turnOn": "Turn Pump On",
-      "turnOff": "Turn Pump Off"
+      "turnOff": "Turn Pump Off",
+      "mode": {
+        "label": "Mode",
+        "auto": "Auto",
+        "manual": "Manual"
+      },
+      "threshold": {
+        "label": "Dry Soil Threshold",
+        "description": "The pump turns on automatically when soil moisture drops below this value (%)",
+        "save": "Save",
+        "saved": "Threshold saved"
+      }
     },
     "history": {
       "title": "Sensor Data History",
@@ -57,6 +68,16 @@
       "previousPage": "Previous page",
       "nextPage": "Next page",
       "lastPage": "Last page"
+    },
+    "activityLog": {
+      "title": "Pump Activity Log",
+      "empty": "No pump activity yet",
+      "turnedOn": "Pump turned on",
+      "turnedOff": "Pump turned off",
+      "source": {
+        "manual": "Manual",
+        "auto": "Auto"
+      }
     }
   },
   "languageSwitcher": {
