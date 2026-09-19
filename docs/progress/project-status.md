@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 19 September 2026 (redesign Supabase ditambahkan)
+Terakhir diperbarui: 19 September 2026 (halaman Simulasi Wokwi ditambahkan)
 
 ## Fase saat ini
 
@@ -18,6 +18,7 @@ Fase 1 (Setup), Fase 2 (Monitoring), Fase 3 (Kontrol), dan Fase 4 (Riwayat) sele
 - Halaman login (`/login`): form username/password polos (bukan lagi boilerplate Apple/Google), logic verifikasi ke database belum ada — menunggu fase auth beneran nanti.
 - Threshold "tanah kering" (30%) masih placeholder, belum dikalibrasi ke sensor asli.
 - DataTable masih mock (data dummy dokumen review), belum termasuk Fitur Wajib fase manapun, dibiarkan dulu sampai ada keputusan eksplisit dari Najmi.
+- Halaman Simulasi (`/simulasi`): embed iframe langsung ke project Wokwi (https://wokwi.com/projects/475222870283240449), plus tombol "Buka di Wokwi" sebagai cadangan. Wokwi TIDAK punya mode embed resmi, ini cuma URL project biasa dipasang di iframe -- jalan di praktiknya tapi bisa berhenti jalan kapan saja kalau Wokwi ubah kebijakan mereka. Simulasi juga tidak otomatis jalan, pengunjung harus klik Play manual di dalam iframe-nya.
 
 ## Fase 3: Kontrol pompa
 
@@ -66,7 +67,7 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 
 ## Belum selesai / perlu tindakan Najmi
 
-- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 9 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page, redesign Supabase.
+- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 13 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page, redesign Supabase, fix bug CSS, fix dropdown, halaman Simulasi.
 - Deploy ke Vercel, belum dilakukan.
 - Cek manual tampilan dashboard di HP asli (bagian dari Definisi Selesai Fase 5).
 - Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli.
