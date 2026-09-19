@@ -1,1 +1,25 @@
-{}
+{
+  "dashboard": {
+    "sensorCards": {
+      "temperature": { "label": "Temperature" },
+      "soilMoisture": { "label": "Soil Moisture" },
+      "airHumidity": { "label": "Air Humidity" },
+      "light": { "label": "Light" }
+    },
+    "status": {
+      "dry": "Soil Dry, Needs Watering",
+      "good": "Condition Good"
+    },
+    "deviceStatus": {
+      "online": "Device Online",
+      "offline": "Device Offline"
+    },
+    "loading": "Loading...",
+    "error": "Failed to load"
+  },
+  "languageSwitcher": {
+    "label": "Language",
+    "id": "Indonesian",
+    "en": "English"
+  }
+}
