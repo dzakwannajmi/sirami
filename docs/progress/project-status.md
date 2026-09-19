@@ -35,6 +35,16 @@ Repo GitHub `dzakwannajmi/sirami` sempat tidak punya branch `main` sama sekali (
 
 Status sekarang: `main` satu-satunya branch di repo, sudah jadi default branch. Repo terhubung ke device bridge (folder lokal Najmi bisa dibaca/ditulis langsung dari sesi kerja bareng Claude).
 
+## Fase 5: Polish (sedang berjalan)
+
+Sudah selesai: warna status diselesaikan (aksen semantik terbatas, `--destructive` di `globals.css` diredam dan HANYA dipakai untuk indikator butuh perhatian: tanah kering, device offline; tombol pompa tidak lagi pakai warna itu). Sidebar dibersihkan dari nav mati bawaan shadcn (Lifecycle/Analytics/Projects/Settings/Get Help/Search/Data Library/Reports/Word Assistant, semua menuju "#"), branding palsu "Acme Inc.", dan menu akun user palsu (nav-user.tsx, avatar yang filenya tidak ada). File yang jadi dead code dihapus (nav-documents.tsx, nav-secondary.tsx, nav-projects.tsx, nav-user.tsx, team-switcher.tsx).
+
+Temuan besar yang masih menunggu keputusan Najmi: `theme.css` (desain monokrom Anthropic yang didokumentasikan CLAUDE.md sebagai wajib dipakai) TIDAK PERNAH di-import di kode manapun. Tampilan dashboard yang sekarang jalan sepenuhnya dari palet default shadcn di `globals.css` (oklch, background putih, bukan cream `#faf9f5`), bukan dari token di `theme.css`. Perlu diputuskan: selaraskan `globals.css` ke token asli `theme.css`, atau anggap `theme.css` usang dan update dokumentasinya mengikuti kondisi nyata.
+
+Halaman Tim (referensi komponen `profile-card` reactbits) belum dibuat, menunggu data anggota tim asli dari Najmi (tidak boleh pakai data contoh/placeholder di kode produksi sesuai CLAUDE.md Bagian 4).
+
+Halaman login (`(auth)/login`) masih boilerplate shadcn 100% (tombol Apple/Google palsu, tidak ada logic, branding "Acme Inc."), tidak ada di Fitur Wajib, belum diputuskan mau dihapus, disederhanakan, atau memang direncanakan jadi fitur auth beneran nanti.
+
 ## Belum selesai / perlu tindakan Najmi
 
 - `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi, beberapa commit lokal menunggu.
