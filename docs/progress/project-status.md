@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 19 September 2026
+Terakhir diperbarui: 19 September 2026 (redesign Supabase ditambahkan)
 
 ## Fase saat ini
 
@@ -50,9 +50,23 @@ Tiga keputusan sudah diambil Najmi dan sudah diimplementasikan:
 
 Belum ada di Fase 5: cek responsif menyeluruh di HP (Definisi Selesai "Dashboard bisa dibuka di HP dan desktop tanpa elemen rusak") — komponen shadcn yang dipakai sejauh ini sudah responsive-by-default, tapi belum ada pengecekan manual end-to-end oleh Najmi di perangkat HP asli.
 
+## Fase 5: Redesign ke gaya Supabase
+
+Setelah theme.css di-wiring (di atas), Najmi minta ganti arah desain sepenuhnya: bukan lagi monokrom ala Anthropic, tapi gaya modern seperti supabase.com (kanvas putih/abu-abu netral, border hairline tipis, satu warna aksen emerald yang dipakai jarang). Tiga keputusan cakupan ditanyakan lewat AskUserQuestion dan dijawab Najmi:
+
+1. Bentuk komponen ikut skala radius Supabase (tombol 6px, card 12px) — bukan lagi kotak tajam.
+2. Teks tombol/label jadi normal case, weight 500 — bukan lagi UPPERCASE tracking lebar.
+3. Emerald (`#3ecf8e`) dibatasi ke tombol CTA saja (`--brand` token terpisah dari `--primary`), tidak dipakai untuk badge status "baik"/"online" walau cocok secara makna, supaya tetap konsisten dengan prinsip "hijau harus langka" dari Supabase.
+
+Yang berubah: `globals.css` (background/foreground jadi netral, card jadi putih literal bukan color-mix, border/input jadi hairline abu-abu `#dfdfdf`, token `--brand`/`--brand-hover`/`--brand-foreground` baru), font body dari Noto Sans ke Inter (pengganti open-source untuk Circular, font asli Supabase), Playfair Display (font judul serif uppercase lama) dihapus total. Komponen yang diupdate: button, badge (sekarang pill terisi, bukan teks polos), card, input, select, toggle, label, sidebar, tooltip, sheet/drawer (judul saja).
+
+Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, karena hanya dipakai DataTable yang masih mock dan belum diputuskan nasibnya — restyle komponen yang cuma melayani fitur belum pasti dianggap buang-buang usaha untuk saat ini.
+
+`docs/design-system.md` dan `theme.css` sudah ditulis ulang total mengikuti sistem baru, dengan bagian eksplisit yang membedakan "sudah dipakai di kode" vs "spec sumber tapi tidak relevan untuk dashboard" (mis. skala tipe hero 64px, kartu pricing), supaya tidak jadi dokumentasi basi lagi seperti insiden theme.css sebelumnya.
+
 ## Belum selesai / perlu tindakan Najmi
 
-- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 8 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page.
+- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 9 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page, redesign Supabase.
 - Deploy ke Vercel, belum dilakukan.
 - Cek manual tampilan dashboard di HP asli (bagian dari Definisi Selesai Fase 5).
 - Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli.
