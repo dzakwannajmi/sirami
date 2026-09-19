@@ -1,10 +1,18 @@
 {
   "dashboard": {
     "sensorCards": {
-      "temperature": { "label": "Temperature" },
-      "soilMoisture": { "label": "Soil Moisture" },
-      "airHumidity": { "label": "Air Humidity" },
-      "light": { "label": "Light" }
+      "temperature": {
+        "label": "Temperature"
+      },
+      "soilMoisture": {
+        "label": "Soil Moisture"
+      },
+      "airHumidity": {
+        "label": "Air Humidity"
+      },
+      "light": {
+        "label": "Light"
+      }
     },
     "status": {
       "dry": "Soil Dry, Needs Watering",
@@ -42,5 +50,8 @@
     "label": "Language",
     "id": "Indonesian",
     "en": "English"
+  },
+  "nav": {
+    "dashboard": "Dashboard"
   }
 }

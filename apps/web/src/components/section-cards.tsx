@@ -103,7 +103,7 @@ export function SectionCards() {
           </CardHeader>
           <CardFooter>
             <Button
-              variant={isPumpOn ? "destructive" : "default"}
+              variant={isPumpOn ? "outline" : "default"}
               disabled={togglePump.isPending || deviceQuery.isLoading}
               onClick={() => togglePump.mutate(!isPumpOn)}
             >

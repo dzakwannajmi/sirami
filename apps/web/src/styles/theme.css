@@ -267,6 +267,19 @@ pre,
    ======================================== */
 
 /*
+   CATATAN PENTING (Fase 5, ditemukan saat polish):
+   File ini TIDAK di-import di manapun dalam kode (dicek dengan grep,
+   tidak ada `import "..."` atau `@import` yang menunjuk ke theme.css).
+   Tampilan yang benar-benar jalan sekarang datang dari
+   apps/web/src/app/globals.css (token oklch bawaan shadcn, BUKAN
+   cream/hitam Anthropic yang didokumentasikan di sini). File ini
+   murni dokumentasi arah desain sampai keputusan diambil: apakah
+   token di globals.css diselaraskan ke nilai di sini, atau file ini
+   dianggap usang dan dokumentasinya diperbarui mengikuti kondisi
+   nyata. Didiskusikan dengan Najmi sebelum diubah lebih lanjut.
+*/
+
+/*
    Sumber      : docs/design-system.md (anthropic-DESIGN.md)
    Palet       : monokrom, 2 warna (primary #141413, background #faf9f5)
    Accent      : TIDAK ADA di sumber. Sumber menyebutkan situs marketing
@@ -277,9 +290,13 @@ pre,
                  "pompa menyala", "perangkat offline" biasanya butuh warna
                  semantik (hijau/kuning/merah) supaya cepat dibaca sekilas.
                  Skema 2-warna murni ini belum menjawab kebutuhan itu.
-                 Ini keputusan terbuka, didiskusikan sebelum halaman
-                 status/monitoring mulai dibangun, jangan pilih warna
-                 semantik sepihak saat coding.
+
+                 KEPUTUSAN (Fase 5, didiskusikan dengan Najmi): "aksen
+                 semantik terbatas". Satu warna alert (merah, diredam,
+                 lihat --destructive di globals.css) dipakai HANYA untuk
+                 indikator yang butuh perhatian (tanah kering, device
+                 offline). Kondisi netral (kondisi baik, device online,
+                 kontrol pompa) tetap monokrom, tidak pakai warna baru.
 
    Typography  : Anthropic Sans untuk semua teks (display/heading/body),
                  Anthropic Mono untuk kode. Tidak ada font serif.
