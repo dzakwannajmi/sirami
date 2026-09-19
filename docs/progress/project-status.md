@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 19 September 2026 (Supabase Auth login + proteksi endpoint /control/pump)
+Terakhir diperbarui: 19 September 2026 (mode Auto/Manual pompa, dark mode, README, semua item "kerjakan aja semuanya" kecuali Vercel)
 
 ## Fase saat ini
 
@@ -45,6 +45,18 @@ Najmi minta lanjutkan semua item dari daftar "apa lagi yang perlu ditambah" (dep
 - **Catatan jujur soal verifikasi `apps/api`**: mesin lokal Najmi (lewat device bridge) ternyata Linux ARM64, sedangkan `node_modules` di-install dari Mac Najmi (macOS ARM64) — jadi binary native `typescript@7` dan `esbuild`/`tsx` yang terpasang cuma versi macOS, tidak bisa jalan di lingkungan kerja Claude untuk sesi ini. `tsc --noEmit` untuk `apps/web` tetap bisa (typescript versi itu masih varian JS murni, bukan binary native). Untuk memverifikasi `apps/api`, source-nya (tanpa `node_modules`) disalin sementara ke workspace cloud Claude, `npm install` fresh di sana (platform Linux x64, cocok), `tsc --noEmit` lolos bersih, lalu semua file sementara itu dihapus lagi — tidak ada perubahan permanen di luar `tsconfig.json`. Ini murni keterbatasan lingkungan kerja Claude, BUKAN masalah di komputer Najmi sendiri — `npm run dev`/`tsc` di Mac Najmi seharusnya tetap jalan normal seperti biasa.
 - **Belum bisa diselesaikan penuh oleh Claude**: akun admin di Supabase Auth belum bisa dibuat otomatis. Baik lingkungan kerja lokal (device bridge) maupun workspace cloud Claude, dua-duanya tidak bisa menjangkau `*.supabase.co` proyek Najmi (device bridge memang tanpa akses internet sama sekali; workspace cloud diblokir allowlist jaringan organisasi Anthropic). Kredensial admin sudah digenerate Claude (email + password acak kuat) dan disampaikan ke Najmi langsung di chat (bukan di file/dokumen ini, supaya tidak tersimpan plaintext di git) — perlu ditambahkan manual oleh Najmi lewat Supabase Dashboard (Authentication > Users > Add user, centang "Auto Confirm User").
 
+## Fase 5: Sisa daftar "kerjakan aja semuanya" (mode Auto/Manual, dark mode, README)
+
+Lanjutan dari login Supabase Auth di atas. Semua item berikut sudah selesai kecuali deploy Vercel (sengaja disimpan terakhir).
+
+- **Mode Auto/Manual pompa + ambang batas (migrasi `0002`)**: `device_status` dapat dua kolom baru, `mode` (`'auto'`/`'manual'`, default `'manual'`) dan `dry_threshold` (default 30). Tabel baru `pump_activity` mencatat tiap perubahan status pompa (nyala/mati + sumber manual/auto). Di `apps/api`, `POST /sensor` sekarang membandingkan `soil_moisture` ke `dry_threshold` kalau mode `auto`, dan mengubah `pump_on` otomatis kalau perlu (dicatat ke `pump_activity`). `PATCH /control/pump` (klik manual di dashboard) sekarang juga memaksa mode balik ke `manual` supaya tidak langsung ditimpa logic auto di pembacaan sensor berikutnya, dan endpoint baru `PATCH /control/mode` untuk ganti mode/ambang batas (auth sama seperti `/pump`, token Supabase Auth). Di dashboard, kartu baru `PumpSettingsCard` (tombol Manual/Otomatis + input ambang batas) dan `PumpActivityLog` (tabel baca-saja 20 baris terakhir, sengaja tanpa sorting/pagination karena cuma log pendukung, bukan tabel data utama). Badge "tanah kering" di `SectionCards` sekarang baca `dry_threshold` dari database, bukan konstanta hardcode terpisah — satu sumber kebenaran untuk badge dan logic auto.
+- **Migrasi `0002` BELUM DIJALANKAN ke database** — sama seperti kredensial admin, Claude tidak bisa menjangkau Supabase dari lingkungan manapun sesi ini. Najmi perlu jalankan `supabase/migrations/0002_pump_mode_and_activity_log.sql` manual lewat Supabase SQL Editor (atau `supabase db push` dari terminal sendiri) sebelum fitur mode/threshold/log aktivitas ini bisa jalan — sebelum migrasi dijalankan, kolom/tabelnya belum ada di database, jadi fitur ini akan error kalau dicoba duluan.
+- **Dark mode**: `next-themes` ternyata sudah lama terpasang di `package.json` (dipakai `components/ui/sonner.tsx` untuk gaya toast) tapi provider-nya tidak pernah dipasang di mana pun — jadi dark mode sebenarnya tidak pernah berfungsi. Sekarang `ThemeProvider` dipasang di root layout, tombol toggle baru di header (ikon berganti pakai CSS murni lewat class `.dark`, bukan state JS, supaya tidak perlu trik "mounted" untuk hindari mismatch render server/client). Blok `.dark` di `globals.css` ternyata MASIH palet default boilerplate shadcn dari sebelum redesign gaya Supabase — sama sekali tidak nyambung ke sistem warna `:root` yang sekarang (netral + emerald). Diganti total: cuma override token "daun" (background, foreground, card, popover, primary-foreground, destructive, border, input) — token turunan (`secondary`/`muted`/`accent`/`chart-N`/`sidebar-N`) otomatis ikut menyesuaikan karena formulanya di `:root` memang sudah pakai `var()`/`color-mix()` relatif ke background/foreground, tidak perlu didefinisikan ulang.
+- **Indikator "data terakhir diterima"**: teks kecil di sebelah badge online/offline, menampilkan "X detik/menit/jam lalu" dari `device_status.last_seen_at`, update tiap detik lewat hook `useRelativeSeconds`. Berguna karena status "online" device_status sendiri tidak otomatis berubah jadi offline kalau device berhenti kirim data — cuma keliatan dari makin lamanya angka ini.
+- **Kunci `/sensor` (opsional, aman-default)**: `POST /sensor` (dipanggil ESP32) sekarang BISA dikunci pakai header `X-Device-Key` yang dicocokkan ke env var `DEVICE_API_KEY` di `apps/api/.env`. SENGAJA opsional (default kosong = tidak ada pengecekan sama sekali, sama seperti sebelumnya) karena firmware ESP32 di luar cakupan repo ini — kalau langsung dipaksa wajib, semua data dari device fisik Najmi bakal ditolak begitu deploy sampai firmware-nya diupdate, dan Claude tidak bisa mengedit firmware itu. Kalau Najmi mau aktifkan: isi `DEVICE_API_KEY` di `.env`, DAN update sketch ESP32 supaya kirim header yang sama, dua-duanya sekaligus, jangan cuma satu sisi.
+- **README + `.env.example`**: README diperluas dari cuma `npm install && npm run dev` jadi mencakup migrasi, isi kedua file env, cara buat akun admin, cara jalankan dua server. `apps/web/.env.example` baru dibuat (sebelumnya cuma `apps/api` yang punya) — sempat ketahuan `apps/web/.gitignore` punya aturan `.env*` tanpa pengecualian, jadi file barunya nyaris tidak pernah ter-commit sama sekali, sudah ditambah `!.env.example` supaya bisa lolos, `.env`/`.env.local` asli tetap diabaikan seperti biasa.
+- Semua perubahan di atas sudah lolos `tsc --noEmit` (apps/web di device bridge, apps/api lewat workspace cloud Claude seperti sebelumnya) dan `eslint` bersih. Dua kasus lint `react-hooks/set-state-in-effect` (aturan yang cukup ketat di project ini, melarang `setState` sinkron langsung di badan efek) ditemukan dan diperbaiki dengan pola yang direkomendasikan React sendiri: "adjust state during render" untuk sinkronisasi input threshold ke nilai server, dan swap ikon dark/light murni lewat CSS (`dark:hidden`) tanpa state "mounted" sama sekali.
+
 ## Insiden git (selesai dibereskan)
 
 Riwayat commit lama (4 commit) hilang lewat re-init lokal (GitKraken) yang Najmi jalankan sendiri. Tidak ada di GitHub (belum pernah di-push), tidak bisa dipulihkan. File kerja tidak terpengaruh.
@@ -82,18 +94,15 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 
 ## Belum selesai / perlu tindakan Najmi
 
-- **Buat user admin di Supabase Dashboard secara manual** (Claude tidak bisa menjangkau proyek Supabase dari lingkungan kerja manapun sesi ini — lihat bagian Fase 5 login di atas). Email + password sudah disampaikan Claude ke Najmi lewat chat.
-- Deploy ke Vercel — sengaja disimpan untuk PALING TERAKHIR sesuai instruksi Najmi ("kerjakan aja semuanya demo ke vercel belakangan aja").
-- Kunci endpoint `POST /sensor` (dipanggil ESP32) dengan mekanisme device secret — belum dikerjakan, beda kasus dari `/control/pump` karena bukan sesi browser.
-- Mode Auto/Manual pompa + threshold bisa diatur — belum dikerjakan.
-- Log aktivitas pompa (riwayat nyala/mati, sumber manual/auto) — belum dikerjakan.
-- Dark mode (toggle, `next-themes` sudah terpasang, tinggal di-wiring) — belum dikerjakan.
-- README + `.env.example` — belum dikerjakan.
-- Indikator "data terakhir diterima X detik lalu" — belum dikerjakan.
-- Cek manual tampilan dashboard di HP asli (bagian dari Definisi Selesai Fase 5).
-- Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli.
+- **Jalankan migrasi `0002_pump_mode_and_activity_log.sql`** lewat Supabase SQL Editor (belum dijalankan — Claude tidak bisa menjangkau Supabase dari lingkungan kerja manapun sesi ini). Tanpa ini, mode Auto/Manual, threshold, dan log aktivitas akan error kalau dicoba.
+- **Buat user admin di Supabase Dashboard secara manual** (alasan sama seperti di atas). Email + password sudah disampaikan Claude ke Najmi lewat chat.
+- (Opsional) Kalau mau kunci `POST /sensor`: isi `DEVICE_API_KEY` di `apps/api/.env` DAN update sketch ESP32 supaya kirim header `X-Device-Key` yang sama — dua-duanya sekaligus.
+- Deploy ke Vercel — SATU-SATUNYA item tersisa dari daftar "kerjakan aja semuanya", sengaja disimpan PALING TERAKHIR sesuai instruksi Najmi.
+- Cek manual tampilan dashboard di HP asli (bagian dari Definisi Selesai Fase 5) — Claude cuma bisa audit lewat kelas Tailwind responsive yang sudah dipakai (`@container`, breakpoint `lg`/`xl`), tidak bisa mengetes render sungguhan di layar HP.
+- Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli (sekarang bisa diubah langsung dari dashboard lewat `PumpSettingsCard`, tidak perlu ubah kode lagi).
 - `@dnd-kit/*` di `package.json` sekarang tidak dipakai lagi (cuma dipakai `DataTable` lama yang sudah dihapus) — belum dihapus dari dependency, sengaja ditunda supaya tidak perlu jalankan install ulang di sesi ini, tunggu keputusan Najmi.
-- `git push origin main` — sengaja ditahan sampai akhir sesuai keputusan Najmi. Total commit lokal terus bertambah sejak insiden git (lihat riwayat di atas), sekarang ditambah: fix tsconfig `apps/api`, login Supabase Auth + kunci endpoint pompa.
+- `npm run dev` untuk `apps/web` DAN `apps/api` belum pernah benar-benar dites jalan bareng-bareng oleh siapa pun sejak semua perubahan sesi ini (Claude cuma bisa `tsc`/`eslint`, bukan menjalankan dev server sungguhan di device bridge karena masalah platform yang dijelaskan di atas) — sangat disarankan Najmi coba jalankan sebelum lanjut ke Vercel.
+- `git push origin main` — sengaja ditahan sampai akhir sesuai keputusan Najmi. Total commit lokal terus bertambah sejak insiden git (lihat riwayat di atas).
 - Kalau ada layanan deploy yang terhubung ke repo, cek pengaturan branch-nya sudah menunjuk ke `main`.
 
 ## Keputusan arsitektur yang sudah disepakati
@@ -103,5 +112,6 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 - Data fetching: TanStack Query.
 - i18n: next-intl, locale di URL, default id.
 - Auth: Supabase Auth bawaan (password provider), satu akun admin, tanpa OAuth pihak ketiga, tanpa tabel akun custom. Sesi disimpan client-side (localStorage bawaan Supabase JS), tidak ada middleware/cookie server-side.
+- Pompa: dua mode (`manual`/`auto`), threshold dry-soil disimpan di database (`device_status.dry_threshold`), bisa diubah dari dashboard. Klik manual selalu memaksa balik ke mode manual. `POST /sensor` opsional pakai shared-secret header (`DEVICE_API_KEY`), default nonaktif demi kompatibilitas mundur dengan firmware yang ada.
 
 Catatan: file ini sekarang dijaga otomatis oleh Claude setelah tiap fase selesai, tidak perlu diedit manual oleh Najmi.
