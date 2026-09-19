@@ -53,5 +53,12 @@
   },
   "nav": {
     "dashboard": "Dashboard"
+  },
+  "login": {
+    "title": "Welcome Back",
+    "description": "Sign in to access the Sirami dashboard",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign In"
   }
 }
