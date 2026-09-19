@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Geist, Geist_Mono, Noto_Sans, Playfair_Display } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 
@@ -10,17 +10,12 @@ import { QueryProvider } from "@/components/layout/queryProvider";
 import { routing } from "@/lib/i18n/routing";
 import type { Locale } from "@/lib/i18n/config";
 
-const playfairDisplayHeading = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-heading",
-});
-
-const notoSans = Noto_Sans({ subsets: ["latin"], variable: "--font-sans" });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+// Inter substitutes for Supabase's proprietary "Circular" typeface --
+// the closest open-source geometric humanist sans, per the Supabase
+// design reference (docs/design-system.md). Replaces the previous
+// Noto Sans (body) + Playfair Display (headings, dropped entirely --
+// Supabase has no serif display tier).
+const interSans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -57,11 +52,9 @@ export default async function LocaleLayout({
       className={cn(
         "h-full",
         "antialiased",
-        geistSans.variable,
         geistMono.variable,
         "font-sans",
-        notoSans.variable,
-        playfairDisplayHeading.variable
+        interSans.variable
       )}
     >
       <body className="min-h-full flex flex-col">

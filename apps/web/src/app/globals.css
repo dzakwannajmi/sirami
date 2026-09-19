@@ -9,7 +9,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-heading);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +38,9 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-hover: var(--brand-hover);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -49,39 +51,63 @@
 }
 
 :root {
-  /* ---------- Anthropic-derived palette (Phase 5, wired from
-     docs/design-system.md / theme.css into the tokens Tailwind
-     actually reads). Base pair "dari sumber": cream background,
-     near-black foreground. Everything else below is "turunan"
-     (derived with color-mix, following the same approach theme.css
-     already used for --surface-hover / --text-secondary), since the
-     2-color source has no separate secondary/muted/accent/card
-     tokens of its own. Cards stay on the cream surface rather than
-     inverting to solid dark blocks (design-system.md Section 2 reads
-     "surface identical to primary", i.e. dark, but that wasn't
-     discussed with Najmi before wiring this in — flagged in
-     project-status.md, easy to flip later if he wants that look). */
-  --background: #faf9f5;
-  --foreground: #141413;
-  --card: color-mix(in srgb, var(--background) 90%, white 10%);
+  /* ---------- Supabase-inspired palette (Fase 5 redesign, 19 Sep
+     2026, replaces the Anthropic-derived palette above). Najmi asked
+     to move off the Anthropic monochrome look to something closer to
+     supabase.com: near-white canvas, near-black ink, and exactly ONE
+     signature accent color (emerald) reserved for primary CTAs. See
+     docs/design-system.md for the full source spec and what of it is
+     actually wired in here (a dashboard doesn't need the marketing
+     site's hero/pricing/footer components).
+
+     --background/--foreground are the only two tokens changed in
+     value from the old palette (cream -> neutral off-white, #141413
+     -> #171717, both barely different in lightness). --card/--popover
+     are now a literal white instead of a color-mix, matching
+     Supabase's actual bg/card split (page = --background off-white,
+     content surfaces = pure white). --secondary/--muted/--accent/
+     --chart-*/--sidebar-* keep the SAME color-mix formulas as before
+     (they derive from --background/--foreground), so they cascade to
+     the new neutral tones automatically without needing their own
+     edits. --border/--input dropped from near-black to a light
+     "hairline" gray -- this is the single biggest visual shift, from
+     bold near-black outlines everywhere to the soft, low-contrast
+     borders that make Supabase's UI read as "modern SaaS" rather than
+     "graphic print". --primary stays ink, NOT emerald: per Najmi's
+     choice, emerald is scoped to CTA buttons only (see --brand below)
+     so it doesn't leak into the sidebar's active-item color, focus
+     rings, checkboxes, etc. */
+  --background: #fafafa;
+  --foreground: #171717;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: color-mix(in srgb, var(--background) 90%, white 10%);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: #141413;
+  --primary: var(--foreground);
   --primary-foreground: #ffffff;
+  /* Emerald CTA accent (Supabase's signature color, #3ecf8e). Scoped
+     to button.tsx's "default" variant only -- not the shared --primary
+     token -- per Najmi's decision to keep emerald rare (one filled
+     button per view) rather than using it for status colors too.
+     --brand-foreground is near-black, not white: Supabase's own quirk
+     of reading the green button as "lit" rather than as a colored chip. */
+  --brand: #3ecf8e;
+  --brand-hover: #24b47e;
+  --brand-foreground: #171717;
   --secondary: color-mix(in srgb, var(--background) 85%, var(--foreground) 15%);
   --secondary-foreground: var(--foreground);
   --muted: color-mix(in srgb, var(--background) 92%, var(--foreground) 8%);
   --muted-foreground: color-mix(in srgb, var(--foreground) 70%, var(--background) 30%);
   --accent: color-mix(in srgb, var(--background) 85%, var(--foreground) 15%);
   --accent-foreground: var(--foreground);
-  /* Muted alert accent (Phase 5 decision): the only semantic color
-     in the palette, reserved for states that need attention (soil
-     dry, device offline). Toned down from the shadcn default red
-     to fit the otherwise near-monochrome dashboard. */
+  /* Muted alert accent (Phase 5 decision, kept as-is through the
+     Supabase redesign): the only semantic status color, reserved for
+     states that need attention (soil dry, device offline). */
   --destructive: oklch(0.55 0.15 27);
-  --border: var(--foreground);
-  --input: var(--foreground);
+  /* Supabase "hairline" borders: a light, low-contrast gray instead
+     of the previous near-black border on every element. */
+  --border: #dfdfdf;
+  --input: #dfdfdf;
   --ring: var(--foreground);
   --chart-1: color-mix(in srgb, var(--foreground) 85%, var(--background) 15%);
   --chart-2: color-mix(in srgb, var(--foreground) 65%, var(--background) 35%);
@@ -95,7 +121,7 @@
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: color-mix(in srgb, var(--background) 85%, var(--foreground) 15%);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--foreground);
+  --sidebar-border: var(--border);
   --sidebar-ring: var(--foreground);
 }
 

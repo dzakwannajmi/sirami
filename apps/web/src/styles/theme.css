@@ -1,100 +1,126 @@
 /* ========================================
-   ANTHROPIC DESIGN SYSTEM (monochrome)
-   Sumber token: docs/design-system.md
-   Setiap variabel di bawah menandai apakah nilainya
-   diambil langsung dari sumber ("dari sumber") atau
-   diturunkan karena sumber tidak menyediakannya
-   ("turunan, belum diverifikasi") — sumbernya adalah
-   spesifikasi situs marketing anthropic.com, bukan
-   dashboard aplikasi, jadi sebagian token UI tidak
-   ada padanannya di sana.
+   SUPABASE-INSPIRED DESIGN SYSTEM (Fase 5 redesign, 19 Sep 2026)
+   Sumber token: docs/design-system.md (interpretasi dari supabase.com)
+   Menggantikan sistem Anthropic monokrom sebelumnya secara penuh --
+   Najmi minta pindah ke gaya modern seperti supabase.com: kanvas
+   putih/abu-abu netral, tinta hitam-pekat, dan SATU warna aksen
+   emerald yang dipakai jarang (tombol CTA saja).
+
+   Sama seperti sebelumnya, file ini adalah dokumentasi rasional
+   desain (sumber kebenaran untuk palet dan alasannya). Implementasi
+   aktualnya ada di apps/web/src/app/globals.css, karena arsitektur
+   Tailwind v4 (blok @theme inline) membaca token dari :root di sana,
+   bukan dari file yang di-@import langsung -- lihat catatan di
+   bagian bawah file ini.
    ======================================== */
 
 :root {
   /* ---------- Colors (dari sumber) ---------- */
 
-  --primary: #141413;
-  --on-primary: #ffffff;
-  --background: #faf9f5;
-  --surface: #141413;
-  --border: #141413;
-  --foreground: #141413;
-  --text-muted: #faf9f5;
+  --canvas: #ffffff;
+  --canvas-soft: #fafafa;
+  --ink: #171717;
+  --ink-secondary: #212121;
+  --ink-mute: #707070;
+  --ink-mute-2: #9a9a9a;
+  --ink-faint: #b2b2b2;
 
-  /* ---------- Colors (turunan, belum diverifikasi) ----------
-     Sumber tidak mendefinisikan warna hover, teks sekunder,
-     atau border dengan bobot berbeda karena situs marketing
-     tidak butuh itu. Nilai berikut dibuat supaya theme ini
-     tetap bisa dipakai untuk komponen dashboard, dicek lagi
-     saat implementasi UI beneran dimulai. */
+  --brand: #3ecf8e;
+  --brand-deep: #24b47e;
+  --on-brand: #171717; /* teks di atas tombol emerald tetap hampir-hitam, bukan putih */
 
-  --surface-hover: color-mix(in srgb, var(--surface) 90%, white 10%);
-  --text-secondary: color-mix(in srgb, var(--foreground) 70%, var(--background) 30%);
-  --border-strong: var(--border);
+  --hairline: #dfdfdf;
+  --hairline-strong: #c7c7c7;
+  --hairline-cool: #ededed;
 
   --white: #ffffff;
   --black: #000000;
 
+  /* ---------- Colors (turunan, dipakai di Sirami) ----------
+     Sumber (supabase.com) adalah situs marketing, jadi tidak
+     mendefinisikan token dashboard seperti muted/accent/sidebar.
+     Nilai berikut diturunkan dengan color-mix() dari --canvas-soft
+     dan --ink, dipakai di apps/web/src/app/globals.css untuk
+     --secondary/--muted/--accent/--chart-*/--sidebar-*. */
 
-  /* ---------- Typography (dari sumber) ---------- */
+  --surface-hover: color-mix(in srgb, var(--canvas) 90%, var(--ink) 5%);
+  --text-secondary: var(--ink-mute);
+  --border-strong: var(--hairline-strong);
 
-  --font-sans: "Anthropic Sans", Arial, sans-serif;
-  --font-mono: "Anthropic Mono", Arial, sans-serif;
 
-  --text-display-size: 58px;
-  --text-display-weight: 700;
-  --text-display-leading: 1.1;
+  /* ---------- Typography ---------- */
 
-  --text-heading-size: 58px;
-  --text-heading-weight: 700;
-  --text-heading-leading: 1.1;
+  /* Circular (font asli Supabase) proprietary. Sirami pakai Inter
+     sebagai pengganti open-source terdekat, sesuai catatan di
+     docs/design-system.md. */
+  --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-  --text-body-size: 12px;
+  --text-heading-lg-size: 22px;
+  --text-heading-lg-weight: 500;
+  --text-heading-lg-leading: 1.2;
+
+  --text-heading-md-size: 18px;
+  --text-heading-md-weight: 500;
+  --text-heading-md-leading: 1.4;
+
+  --text-body-size: 16px;
   --text-body-weight: 400;
-  --text-body-leading: 1.4;
-  --text-body-tracking: -0.24px;
+  --text-body-leading: 1.5;
 
-  --text-mono-size: 16px;
-  --text-mono-weight: 400;
-  --text-mono-leading: 1.4;
+  --text-button-size: 14px;
+  --text-button-weight: 500;
+  --text-button-leading: 1;
+
+  --text-caption-size: 13px;
+  --text-caption-weight: 400;
+  --text-caption-leading: 1.45;
 
 
-  /* ---------- Spacing scale (dari sumber, base 2px) ---------- */
+  /* ---------- Spacing scale (dari sumber, base 8px) ---------- */
 
   --space-1: 2px;
   --space-2: 4px;
   --space-3: 8px;
   --space-4: 12px;
   --space-5: 16px;
-  --space-6: 22px;
-  --space-7: 58px;
-  --space-8: 68px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 64px;
 
 
-  /* ---------- Radius (dari sumber) ---------- */
+  /* ---------- Radius (dari sumber, "square-ish, teknikal, bukan pill") ---------- */
 
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-
-
-  /* ---------- Shadows (dari sumber) ---------- */
-
-  --shadow-card: rgba(0, 0, 0, 0.01) 0px 2px 2px 0px, rgba(0, 0, 0, 0.02) 0px 4px 4px 0px, rgba(0, 0, 0, 0.04) 0px 16px 24px 0px;
-  --shadow-elevated: rgba(0, 0, 0, 0.01) 0px 2px 2px 0px, rgba(0, 0, 0, 0.02) 0px 4px 4px 0px, rgba(0, 0, 0, 0.04) 0px 16px 24px 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
 
 
-  /* ---------- Motion (dari sumber) ---------- */
+  /* ---------- Shadows / elevation (dari sumber) ---------- */
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.12);
+
+
+  /* ---------- Motion (turunan, belum diverifikasi) ----------
+     Sumber (supabase-DESIGN.md) tidak mendefinisikan token motion.
+     Nilai berikut dipertahankan dari sistem sebelumnya karena masih
+     cocok untuk feedback UI yang cepat dan tidak mengganggu. */
 
   --duration-fast: 100ms;
   --duration-base: 200ms;
-  --duration-slow: 800ms;
   --easing-standard: cubic-bezier(0.16, 1, 0.3, 1);
 
 
-  /* ---------- Breakpoint (dari sumber, dipakai lewat media query manual) ---------- */
+  /* ---------- Breakpoints (dari sumber) ---------- */
 
-  --breakpoint-md: 768px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1024px;
+  --breakpoint-wide: 1440px;
 }
 
 
@@ -104,52 +130,41 @@
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--canvas-soft);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: var(--text-body-size);
   font-weight: var(--text-body-weight);
   line-height: var(--text-body-leading);
-  letter-spacing: var(--text-body-tracking);
 }
 
 
 /* ========================================
    TYPOGRAPHY
 
-   Catatan: sumber memberi nilai identik untuk display
-   dan heading (58px/700/1.1). Ini cukup untuk hero text
-   di landing page, tapi dashboard butuh hierarki h1/h2/h3
-   yang berbeda. Skala turunan di bawah (h2, h3) BUKAN dari
-   sumber, cuma perkiraan proporsional supaya ada hierarki
-   sebelum keputusan resmi dibuat saat build dashboard.
+   Catatan: sumber punya skala display besar (28-64px) untuk hero
+   marketing, tidak relevan untuk dashboard Sirami yang tidak punya
+   halaman marketing. Skala di bawah hanya mencakup heading-lg/md yang
+   dipakai untuk judul kartu/halaman dashboard (lihat CardTitle di
+   apps/web/src/components/ui/card.tsx).
    ======================================== */
 
-h1 {
+h1, h2 {
   margin: 0;
   font-family: var(--font-sans);
-  color: var(--foreground);
-  font-weight: var(--text-display-weight);
-  font-size: var(--text-display-size);
-  line-height: var(--text-display-leading);
-}
-
-h2 {
-  margin: 0;
-  font-family: var(--font-sans);
-  color: var(--foreground);
-  font-weight: var(--text-heading-weight);
-  font-size: clamp(28px, 4vw, 40px); /* turunan, belum diverifikasi */
-  line-height: var(--text-heading-leading);
+  color: var(--ink);
+  font-weight: var(--text-heading-lg-weight);
+  font-size: var(--text-heading-lg-size);
+  line-height: var(--text-heading-lg-leading);
 }
 
 h3 {
   margin: 0;
   font-family: var(--font-sans);
-  color: var(--foreground);
-  font-weight: 600; /* turunan, belum diverifikasi */
-  font-size: 20px; /* turunan, belum diverifikasi */
-  line-height: 1.3; /* turunan, belum diverifikasi */
+  color: var(--ink);
+  font-weight: var(--text-heading-md-weight);
+  font-size: var(--text-heading-md-size);
+  line-height: var(--text-heading-md-leading);
 }
 
 p {
@@ -171,8 +186,8 @@ select {
 }
 
 button {
-  font-size: var(--text-body-size);
-  font-weight: 500; /* turunan, belum diverifikasi */
+  font-size: var(--text-button-size);
+  font-weight: var(--text-button-weight);
   border-radius: var(--radius-sm);
   transition: background-color var(--duration-fast) var(--easing-standard),
     opacity var(--duration-fast) var(--easing-standard);
@@ -187,9 +202,8 @@ code,
 pre,
 .command {
   font-family: var(--font-mono);
-  font-size: var(--text-mono-size);
-  font-weight: var(--text-mono-weight);
-  line-height: var(--text-mono-leading);
+  font-size: var(--text-button-size);
+  line-height: var(--text-body-leading);
 }
 
 
@@ -198,10 +212,10 @@ pre,
    ======================================== */
 
 .card {
-  background: var(--surface);
-  color: var(--on-primary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   transition: background-color var(--duration-base) var(--easing-standard);
 }
@@ -220,25 +234,17 @@ pre,
    ======================================== */
 
 .divider {
-  border-color: var(--border);
+  border-color: var(--hairline);
 }
 
 
 /* ========================================
    ACCESSIBILITY
-
-   Diambil langsung dari bagian Accessibility di
-   docs/design-system.md.
    ======================================== */
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
-}
-
-.dark :focus-visible,
-[data-surface="dark"] :focus-visible {
-  outline-color: var(--on-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -256,7 +262,7 @@ pre,
    ======================================== */
 
 @media (min-width: 768px) {
-  /* breakpoint tunggal dari sumber (--breakpoint-md),
+  /* breakpoint tablet dari sumber (--breakpoint-tablet),
      dipakai manual di sini karena CSS tidak bisa baca
      custom property di dalam media query */
 }
@@ -267,53 +273,62 @@ pre,
    ======================================== */
 
 /*
-   CATATAN (Fase 5, diselesaikan): file ini sendiri masih TIDAK
-   di-import di kode manapun, dan itu sengaja dibiarkan begitu.
-   Proyek ini pakai Tailwind v4, yang menyalurkan warna lewat
-   `:root` + blok `@theme inline` di apps/web/src/app/globals.css,
-   bukan lewat file CSS terpisah yang di-@import. Jadi nilai warna di
-   sini (background cream #faf9f5, primary/foreground #141413, dst)
-   sudah DISALIN secara manual ke globals.css per keputusan Najmi
-   19 September 2026 ("iya pakai theme.css"). Token turunan (card,
-   secondary, muted, accent, border, sidebar-*) dihitung dari 2 warna
-   dasar itu pakai color-mix(), mengikuti pola yang sudah dipakai
-   file ini sendiri untuk --surface-hover/--text-secondary.
+   CATATAN (Fase 5, redesign Supabase, 19 September 2026): sama seperti
+   sistem sebelumnya, file ini sendiri TIDAK di-import di kode manapun,
+   dan itu sengaja. Tailwind v4 menyalurkan warna lewat :root + blok
+   @theme inline di apps/web/src/app/globals.css, bukan lewat file CSS
+   terpisah yang di-@import. Nilai warna di sini sudah DISALIN manual
+   ke globals.css: --background/--foreground jadi --canvas-soft/--ink,
+   --brand/--brand-hover/--brand-foreground token baru yang dipakai
+   HANYA di button.tsx varian "default" (bukan di --primary bersama),
+   dan --border/--input jadi --hairline. Token turunan (secondary,
+   muted, accent, chart, sidebar) TIDAK diubah rumusnya, tetap pakai
+   color-mix() dari background/foreground seperti sebelumnya, jadi
+   otomatis ikut berubah warna tanpa perlu disentuh satu-satu.
 
-   Satu penyimpangan yang disengaja dari bacaan literal Bagian 2 di
-   bawah: source bilang "surface identik dengan primary" (kartu jadi
-   blok gelap solid #141413 dengan teks putih). Itu belum didiskusikan
-   eksplisit, jadi globals.css sekarang membuat kartu tetap di
-   permukaan cream (varian terang), bukan kartu gelap terbalik. Kalau
-   Najmi mau tampilan kartu gelap yang lebih literal sesuai dokumen
-   ini, tinggal bilang, gampang diubah di globals.css.
+   Cakupan migrasi (disepakati lewat AskUserQuestion dengan Najmi):
+   - Bentuk komponen: ikut skala radius Supabase (tombol 6px, card 12px).
+   - Teks tombol/label: normal case, weight 500, BUKAN lagi uppercase
+     tracking-lebar seperti gaya lama.
+   - Emerald (#3ecf8e): CTA saja (tombol utama seperti "Nyalakan Pompa").
+     Status "Kondisi Baik"/"Perangkat Online" tetap netral abu-abu,
+     TIDAK memakai emerald, supaya emerald tetap jadi satu-satunya
+     "event" warna sesuai prinsip Supabase ("hijau harus langka").
+
+   Komponen yang SENGAJA belum disentuh (dipakai hanya oleh DataTable,
+   yang statusnya masih mock/dummy dan belum diputuskan nasibnya --
+   lihat docs/progress/project-status.md): checkbox.tsx, dropdown-menu.tsx,
+   drawer.tsx. Kalau DataTable jadi fitur beneran nanti, komponen ini
+   perlu menyusul di-restyle juga.
 
    File ini tetap jadi dokumentasi rasional desain (sumber kebenaran
    untuk PALET dan alasannya), implementasi aktualnya di globals.css.
 */
 
 /*
-   Sumber      : docs/design-system.md (anthropic-DESIGN.md)
-   Palet       : monokrom, 2 warna (primary #141413, background #faf9f5)
-   Accent      : TIDAK ADA di sumber. Sumber menyebutkan situs marketing
-                 anthropic.com sengaja tidak pakai warna aksen, mengandalkan
-                 opacity/interaksi/komponen untuk penekanan.
-
-                 RISIKO untuk dashboard Sirami: status "tanah kering",
-                 "pompa menyala", "perangkat offline" biasanya butuh warna
-                 semantik (hijau/kuning/merah) supaya cepat dibaca sekilas.
-                 Skema 2-warna murni ini belum menjawab kebutuhan itu.
-
-                 KEPUTUSAN (Fase 5, didiskusikan dengan Najmi): "aksen
-                 semantik terbatas". Satu warna alert (merah, diredam,
-                 lihat --destructive di globals.css) dipakai HANYA untuk
-                 indikator yang butuh perhatian (tanah kering, device
-                 offline). Kondisi netral (kondisi baik, device online,
-                 kontrol pompa) tetap monokrom, tidak pakai warna baru.
-
-   Typography  : Anthropic Sans untuk semua teks (display/heading/body),
-                 Anthropic Mono untuk kode. Tidak ada font serif.
-   Motion      : cepat dan snappy (100-200ms untuk interaksi biasa,
-                 800ms untuk animasi besar), easing cubic-bezier(0.16, 1, 0.3, 1)
-   Visual      : minimalis institusional, kontras tinggi, shadow nyaris
-                 tidak terlihat, dense (body text kecil, 12px)
+   Sumber      : docs/design-system.md (supabase-DESIGN.md)
+   Palet       : kanvas netral (canvas #ffffff, canvas-soft #fafafa),
+                 ink hampir-hitam (#171717), SATU aksen emerald (#3ecf8e)
+                 dipakai jarang (tombol CTA saja).
+   Accent      : emerald DIBATASI ke tombol utama saja (keputusan Najmi,
+                 19 Sep 2026), tidak dipakai untuk badge status "baik"/
+                 "online" walau secara makna cocok (tanaman sehat =
+                 hijau) -- supaya tetap konsisten dengan prinsip Supabase
+                 "hijau harus langka, satu tombol terisi per layar".
+                 Warna alert merah (--destructive) untuk status "tanah
+                 kering"/"device offline" TIDAK berubah dari sistem lama.
+   Typography  : Inter (pengganti open-source untuk Circular yang
+                 proprietary), weight 500 untuk heading/tombol, normal
+                 case (tidak lagi uppercase seperti sistem lama).
+   Shape       : radius kecil tapi terlihat (6px tombol, 8px badge,
+                 12px card) -- "square-ish, teknikal", bukan pill,
+                 kecuali badge status yang memang dibuat pill (rounded-full)
+                 mengikuti pola pill-tag Supabase.
+   Motion      : dipertahankan dari sistem sebelumnya (100-200ms,
+                 easing cubic-bezier(0.16, 1, 0.3, 1)), sumber Supabase
+                 tidak mendefinisikan token motion sendiri.
+   Visual      : modern, bersih, kontras rendah lewat border hairline
+                 abu-abu tipis (bukan lagi border hitam pekat di semua
+                 elemen), jauh lebih dekat ke tampilan produk SaaS
+                 dibanding gaya "cetak institusional" sebelumnya.
 */

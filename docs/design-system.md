@@ -1,167 +1,133 @@
 ---
 version: alpha
-name: Anthropic
-description: "Anthropic is an AI safety and research company that's working to build reliable, interpretable, and steerable AI systems."
-sourceUrl: "https://www.anthropic.com"
+name: Sirami (Supabase-inspired)
+description: "Sirami's dashboard design language, adapted from supabase.com's product/marketing site. Replaces the earlier Anthropic-inspired monochrome system in Fase 5, per the project owner's request to move to a more 'modern software product' look."
+sourceUrl: "https://supabase.com"
+supersedes: "Anthropic-inspired system (see git history for the previous version of this file)"
 
 colors:
-  primary: "#141413"
-  on-primary: "#ffffff"
-  background: "#faf9f5"
-  surface: "#141413"
-  border: "#141413"
-  text: "#141413"
-  text-muted: "#faf9f5"
+  brand: "#3ecf8e"
+  brand-deep: "#24b47e"
+  ink: "#171717"
+  ink-secondary: "#212121"
+  ink-mute: "#707070"
+  ink-mute-2: "#9a9a9a"
+  ink-faint: "#b2b2b2"
+  on-brand: "#171717"
+  canvas: "#ffffff"
+  canvas-soft: "#fafafa"
+  hairline: "#dfdfdf"
+  hairline-strong: "#c7c7c7"
+  hairline-cool: "#ededed"
 
 typography:
-  display:
-    fontFamily: "Anthropic Sans, Arial, sans-serif"
-    fontSize: 58px
-    fontWeight: 700
-    lineHeight: 1.1
-  heading:
-    fontFamily: "Anthropic Sans, Arial, sans-serif"
-    fontSize: 58px
-    fontWeight: 700
-    lineHeight: 1.1
-  body:
-    fontFamily: "Anthropic Sans, Arial, sans-serif"
-    fontSize: 12px
-    fontWeight: 400
+  heading-lg:
+    fontFamily: "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+    fontSize: 22px
+    fontWeight: 500
+    lineHeight: 1.2
+  heading-md:
+    fontFamily: "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+    fontSize: 18px
+    fontWeight: 500
     lineHeight: 1.4
-    letterSpacing: -0.24px
-  mono:
-    fontFamily: "Anthropic Mono, Arial, sans-serif"
+  body-md:
+    fontFamily: "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
     fontSize: 16px
     fontWeight: 400
-    lineHeight: 1.4
+    lineHeight: 1.5
+  button-md:
+    fontFamily: "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.0
+  caption:
+    fontFamily: "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.45
+  code:
+    fontFamily: "ui-monospace, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.5
+
+rounded:
+  xs: 4px
+  sm: 6px
+  md: 8px
+  lg: 12px
+  xl: 16px
+  full: 9999px
 
 spacing:
-  base: 2px
-  scale: [2, 4, 8, 12, 16, 22, 58, 68]
-
-radius:
+  xxs: 2px
+  xs: 4px
   sm: 8px
-  md: 16px
-  lg: 24px
-
-shadows:
-  card: "rgba(0, 0, 0, 0.01) 0px 2px 2px 0px, rgba(0, 0, 0, 0.02) 0px 4px 4px 0px, rgba(0, 0, 0, 0.04) 0px 16px 24px 0px"
-  elevated: "rgba(0, 0, 0, 0.01) 0px 2px 2px 0px, rgba(0, 0, 0, 0.02) 0px 4px 4px 0px, rgba(0, 0, 0, 0.04) 0px 16px 24px 0px"
-
-motion:
-  duration-fast: 100ms
-  duration-base: 200ms
-  duration-slow: 800ms
-  easing: "cubic-bezier(0.16, 1, 0.3, 1)"
-
-breakpoints: [768px]
+  md: 12px
+  lg: 16px
+  xl: 24px
+  xxl: 32px
+  huge: 64px
 ---
 
-## Rationale
+## Overview
 
-Anthropic's design system reflects a organization positioned at the intersection of cutting-edge AI research and public trust. The palette is deliberately restrained—a near-black primary (#141413) paired with a warm, off-white background (#faf9f5)—creating high contrast and visual clarity without coldness. This choice signals both rigor (the deep charcoal suggests seriousness and stability) and approachability (the cream undertone softens institutional formality). The typography stack centers on a custom sans-serif (Anthropic Sans), reinforcing brand identity while maintaining technical credibility through a dedicated monospace face.
+This is an adapted, dashboard-scoped interpretation of supabase.com's design language, not a full copy of the marketing site's system. Supabase's actual site defines a lot that has no equivalent in a small IoT dashboard (hero display type up to 64px, pricing tiers, a public footer, composited product screenshots). This document only keeps what Sirami actually implements, so it does not go stale the way the previous Anthropic-derived doc did (that one described tokens that were never wired into the code at all -- see the Fase 5 notes in docs/progress/project-status.md).
 
-The spacing and sizing strategy is hierarchical but compact. Display and heading scales both anchor at 58px with tight 1.1 line heights, demanding attention for key messages about safety and research leadership. Body text at 12px with negative letter-spacing (-0.24px) tightens the visual rhythm, creating density that rewards close reading—appropriate for an audience expected to engage seriously with research content. The 8-step spacing scale (capped at 72px) ensures predictable, grid-aligned layouts that feel methodical rather than organic.
+The core idea carried over from Supabase: a near-white canvas (`canvas-soft` `#fafafa` for the page, `canvas` `#ffffff` for cards), near-black `ink` (`#171717`) for text, light "hairline" borders (`#dfdfdf`) instead of heavy near-black outlines, and exactly ONE accent color, emerald (`#3ecf8e`), used sparingly.
 
-Motion is purposefully refined: the easing curve (cubic-bezier(0.16, 1, 0.3, 1)) favors quick, snappy responses at 100–200ms, reinforcing responsiveness without distraction. Shadows are whisper-soft, barely visible at card and elevated levels, maintaining minimalist aesthetic while providing necessary layering cues. A single breakpoint at 768px signals mobile-first thinking with a clean tablet/desktop separation. Together, these decisions project intellectual rigor, trustworthiness, and clarity—essential for a safety-focused AI company building credibility with researchers, practitioners, and the public.
+## Colors
 
-## 1. Visual Theme & Atmosphere
+- **Brand** (`#3ecf8e`): the only accent color in the system. Scoped to the primary button variant only (see `apps/web/src/components/ui/button.tsx`), not the shared `primary` token, so it never leaks into the sidebar's active-item highlight, focus rings, or status badges. Text on top of it stays near-black (`on-brand` `#171717`), matching Supabase's own quirk of reading the green button as "lit" rather than as a colored chip.
+- **Brand Deep** (`#24b47e`): hover/pressed state for the brand button.
+- **Ink** (`#171717`) / **Ink Secondary** (`#212121`) / **Ink Mute** (`#707070`) / **Ink Mute 2** (`#9a9a9a`) / **Ink Faint** (`#b2b2b2`): text hierarchy, darkest to lightest.
+- **Canvas** (`#ffffff`): card and popover surfaces.
+- **Canvas Soft** (`#fafafa`): page background, sidebar background.
+- **Hairline** (`#dfdfdf`) / **Hairline Strong** (`#c7c7c7`) / **Hairline Cool** (`#ededed`): border and subtle-fill grays.
 
-The design language is **minimalist institutional**—recalling university research labs and forward-thinking tech rather than playful consumer products. The achromatic core (nearly black surface and cream background) conveys seriousness and neutrality, letting content and product capabilities speak loudly. The warm off-white background (#faf9f5) prevents clinical coldness; it's inviting enough for long-form reading without sacrificing authority.
+Status colors (soil dry, device offline) keep the muted red `--destructive` token from the previous Fase 5 decision, unchanged by this redesign. The project owner explicitly chose NOT to extend the emerald accent to "good"/"online" status badges, even though it would fit thematically (healthy plant = green), specifically to keep emerald rare per Supabase's own principle ("one filled green button per view").
 
-Generous use of negative space and restrained layering (card shadows are nearly imperceptible) creates an uncluttered, focused environment. The overall mood is **confident but not arrogant**—appropriate for a company discussing safety concerns in AI, where humility and precision matter.
+## Typography
 
-## 2. Color System
+Supabase's actual typeface is Circular, a proprietary font by Lineto. Sirami uses **Inter** (open-source, via `next/font/google`) as the closest geometric humanist substitute, per Supabase's own documented fallback recommendation. Headings and buttons render at weight 500 (never uppercase, unlike the previous system's console-style tracked-out caps). Code uses the system monospace stack, unchanged from before.
 
-**Primary Palette:**
-- **Primary (#141413):** Near-black, used for text, borders, and surfaces. Provides structural anchoring and maximum contrast.
-- **On-Primary (#ffffff):** Pure white for text and elements atop dark surfaces (inverse contrast scenarios).
-- **Background (#faf9f5):** Warm off-white, the dominant page surface. Slight yellow undertone humanizes the interface.
-- **Surface (#141413):** Identical to primary; dark cards and UI containers maintain visual consistency.
-- **Border (#141413):** Same as primary, ensuring borders feel structural and intentional rather than decorative.
-- **Text (#141413):** Defaults to primary, reinforcing monochromatic hierarchy.
-- **Text-Muted (#faf9f5):** Reverse of background—used sparingly for tertiary information or disabled states.
+Supabase's display tier (28-64px, tight negative letter-spacing, for marketing hero copy) is not implemented here: Sirami has no marketing/hero page, only dashboard card and page headings, which use `heading-lg` (22px) and `heading-md` (18px).
 
-**Rationale:** The two-color system eliminates ambiguity. Every element is either dark (content, interface) or light (background). Accent colors are absent from the measured tokens, suggesting the site relies on interaction states, opacity shifts, or component-level color for secondary messaging. This restraint amplifies impact when color *is* used (e.g., a CTA button or link).
+## Shape
 
-## 3. Typography
+Buttons: 6px radius (`rounded-sm` in Tailwind, via `--radius-sm`). Badges/status pills: fully rounded (`rounded-full`), matching Supabase's pill-tag pattern, since they are point-in-time status indicators. Cards: 12px radius (`rounded-lg`). Inputs and select triggers: 6-8px, boxed with a full hairline border (not the previous underline-only input style).
 
-**Font Families:**
-- **Anthropic Sans:** Custom sans-serif for display, heading, and body. Provides brand singularity and visual consistency across hierarchies.
-- **Anthropic Mono:** Custom monospace for code, data, or technical content. Ensures readability in AI/research contexts.
+## Elevation
 
-**Scale & Hierarchy:**
-- **Display & Heading:** Both 58px, weight 700, line-height 1.1. Compact vertical spacing concentrates visual weight for hero statements ("AI research and products that put safety at the frontier"). The tight leading emphasizes urgency and confidence.
-- **Body:** 12px, weight 400, line-height 1.4, letter-spacing -0.24px. Unusually small (compared to contemporary 16px norms), but the negative tracking tightens spacing, making 12px feel more compact and controlled. Suitable for dense research content, pricing tables, and secondary information.
-- **Mono:** 16px, weight 400, line-height 1.4. Larger than body to ensure code and technical references stand out and remain legible.
+| Level | Treatment | Use |
+|---|---|---|
+| 0 | Hairline border only | Default cards |
+| 1 | `box-shadow: 0 1px 3px rgba(0,0,0,0.06)` | Subtle card lift (current default, `shadow-sm` in Tailwind) |
+| 2 | `box-shadow: 0 8px 24px rgba(0,0,0,0.08)` | Not currently used (no floating/overlay surfaces beyond dropdowns) |
 
-**Intention:** The system prioritizes density and precision over warm readability. Users visiting Anthropic are expected to be engaged, technically literate readers—the cramped 12px body sends a signal: "serious content ahead."
+## Components actually wired in Sirami
 
-## 4. Components & Patterns
+- **Button** (`ui/button.tsx`): default variant uses the emerald brand fill with near-black text; outline/secondary/ghost/destructive/link variants keep their previous logic, just picking up the new hairline border color and non-uppercase text.
+- **Badge** (`ui/badge.tsx`): now a filled pill (background + padding), not bare text. `outline` variant (used for "good"/"online" states) is a neutral gray pill, `destructive` (used for "dry"/"offline") is a light red pill, matching the CTA-only green scope above.
+- **Card** (`ui/card.tsx`): `rounded-lg`, title dropped the uppercase serif treatment in favor of Inter at weight 500.
+- **Input / Select** (`ui/input.tsx`, `ui/select.tsx`): boxed style (border on all sides) instead of the previous bottom-border-only underline look.
+- **Toggle / ToggleGroup** (`ui/toggle.tsx`, `ui/toggle-group.tsx`): used for the sensor-history chart's time range picker, same radius/casing treatment as buttons.
+- **Sidebar** (`ui/sidebar.tsx`): nav item hover/active highlight is now `rounded-md` instead of square; the desktop "inset" content panel is `rounded-xl` for a floating-card feel.
+- **Tooltip** (`ui/tooltip.tsx`): collapsed-sidebar icon tooltips are `rounded-md` instead of square.
 
-Based on the harvested CTAs ("Try Claude," "Pricing," "Contact sales," "Download app") and measured tokens, the component library likely includes:
+## Components NOT touched by this redesign
 
-- **Primary Button:** Dark background (#141413), white text, likely 8px or 16px border-radius (sm or md), subtle card shadow for depth.
-- **Secondary/Link:** Likely dark text on transparent or light background, underline or weight emphasis on hover.
-- **Cards & Containers:** Minimal shadows (card shadow is ~0.01–0.04 opacity), 8–24px radius for soft but modern appearance.
-- **Input Fields:** Dark borders (#141413), light background (#faf9f5), small body text (12px).
-- **Navigation:** Likely horizontal, high-contrast text, minimal visual ornamentation.
+`checkbox.tsx`, `dropdown-menu.tsx`, and `drawer.tsx` are used only by `DataTable`, which is still mock/dummy data and not part of any phase's Fitur Wajib (see docs/progress/project-status.md). Restyling components that only serve a component whose fate is undecided would be wasted effort, so they were deliberately left on the old square/uppercase styling. If `DataTable` becomes a real feature later, these should get the same treatment then.
 
-**Interaction States:**
-- Hover/Focus: Likely opacity shifts or subtle darkening of backgrounds.
-- Active states: Possibly weight or color shifts (though limited by two-color system).
+## Do's and Don'ts
 
-## 5. Spacing & Layout
+### Do
+- Reserve emerald for the primary button fill. It should appear at most once or twice per screen.
+- Use hairline borders (`#dfdfdf`), not near-black, for card and input outlines.
+- Keep button and label text in normal case at weight 500.
 
-**Base Unit:** 2px, enabling fine-grained control.
-
-**Scale:** [2, 4, 8, 12, 16, 22, 58, 72] pixels. This 8-step scale balances granularity with simplicity.
-- **Micro (2–4px):** Tight letter-spacing, icon-to-text gaps.
-- **Small (8–12px):** Padding within buttons, space between inline elements.
-- **Medium (16–22px):** Section padding, gaps between components.
-- **Large (58–72px):** Major section breaks, hero spacing.
-
-**Layout Grid:** The 8px interval (and 16px double-unit) suggests an 8px or 16px baseline grid. The single breakpoint at 768px indicates a two-tier responsive strategy:
-- **Mobile (<768px):** Single-column, full-width containers, large vertical spacing to accommodate touch.
-- **Tablet/Desktop (≥768px):** Multi-column grids, tighter horizontal spacing.
-
-**Rationale:** Spacing increments are large enough to avoid visual clutter, yet small enough to allow nuanced composition. The 58px and 72px values suggest major section separators—fitting for a narrative-heavy marketing site.
-
-## 6. Motion & Interaction
-
-**Timing:**
-- **durationFastMs: 100ms** – Micro-interactions (button press feedback, tooltip fade-in, icon swap).
-- **durationBaseMs: 200ms** – Standard transitions (page scroll, modal entrance, hover state shift).
-- **durationSlowMs: 800ms** – Lengthy animations (hero section reveal, sequential list item fade-in).
-
-**Easing:** cubic-bezier(0.16, 1, 0.3, 1) – A custom ease-out curve biased toward snappy, responsive feel. The early jump (0.16 → 1) and quick settle (0.3 → 1) suggest animations that feel immediate and crisp, not floaty or delayed. Ideal for a research-focused brand where responsiveness signals competence.
-
-**Interaction Patterns:**
-- **Buttons:** Likely scale or opacity shift on hover, quick 100–200ms feedback.
-- **Links:** Possible underline animation, color or weight shift.
-- **Scrolling Sections:** Possible fade-in on scroll, staggered reveals for list items (using 200–800ms durations).
-
-## Accessibility
-
-### Contrast Ratios
-
-**Main pair: #141413 (text) on #faf9f5 (background)**
-- Luminance of #141413 ≈ 0.02
-- Luminance of #faf9f5 ≈ 0.97
-- Contrast ratio ≈ **20.7:1**
-
-This exceeds WCAG AAA (7:1) by a wide margin, ensuring legibility for all users, including those with low vision or color blindness.
-
-**Secondary pair: #ffffff (on-primary) on #141413 (surface)**
-- Luminance of #ffffff = 1.0
-- Luminance of #141413 ≈ 0.02
-- Contrast ratio ≈ **21:1**
-
-Similarly excellent for inverse layouts.
-
-### Minimum Requirements
-
-- **Touch Target Size:** All interactive elements (buttons, links, form inputs) must be at least 44×44px (CSS pixels) to meet WCAG 2.1 Level AAA. Given the compact 12px body text and 58px headings, careful padding/height design is critical; a 12px link in a tight card may require 28–32px of vertical padding to reach the 44px threshold.
-- **Focus Indicator:** All keyboard-navigable elements must have a visible focus state—recommend a 2px solid or outline stroke in the primary color (#141413) with a 2px offset, ensuring it's not obscured by shadows or borders. On dark backgrounds, use #ffffff for contrast.
-- **Motion:** Users who prefer reduced motion (prefers-reduced-motion media query) should receive instant or near-instant transitions (50–100ms) instead of 200–800ms animations. Ensure no parallax or auto-playing video without pause controls.
+### Don't
+- Don't use emerald for status badges, even semantically-fitting ones ("good", "online"). That was an explicit, discussed decision, not an oversight.
+- Don't reintroduce uppercase/tracked-out text on new components without checking this file first, since it was a deliberate system-wide change, not a per-component style.
+- Don't assume every `ui/*.tsx` file was migrated. Check the "not touched" list above before assuming a component follows this system.
