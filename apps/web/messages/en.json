@@ -14,6 +14,13 @@
       "online": "Device Online",
       "offline": "Device Offline"
     },
+    "pumpControl": {
+      "label": "Misting Pump",
+      "on": "Running",
+      "off": "Off",
+      "turnOn": "Turn Pump On",
+      "turnOff": "Turn Pump Off"
+    },
     "loading": "Loading...",
     "error": "Failed to load"
   },

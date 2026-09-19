@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase/client"
 import { getDeviceStatus } from "@/lib/supabase/queries"
 import type { DeviceStatus } from "@/types/device"
 
-const DEVICE_STATUS_QUERY_KEY = ["deviceStatus"] as const
+export const DEVICE_STATUS_QUERY_KEY = ["deviceStatus"] as const
 
 // Fetches device_status through TanStack Query, then keeps it current
 // with a Supabase Realtime subscription, no manual refresh needed.

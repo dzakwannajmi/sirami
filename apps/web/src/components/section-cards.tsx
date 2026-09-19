@@ -3,9 +3,11 @@
 import { useTranslations } from "next-intl"
 
 import { Badge } from "@/components/ui/badge"
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { useDeviceStatus } from "@/hooks/useDeviceStatus"
 import { useSensorData } from "@/hooks/useSensorData"
+import { useTogglePump } from "@/hooks/useTogglePump"
 
 // Placeholder threshold until the real ESP32 soil sensor is calibrated.
 // Below this soil_moisture percentage, the dashboard reports the soil
@@ -16,11 +18,13 @@ export function SectionCards() {
   const t = useTranslations("dashboard")
   const sensorQuery = useSensorData()
   const deviceQuery = useDeviceStatus()
+  const togglePump = useTogglePump()
 
   const sensorData = sensorQuery.data
   const isSoilDry =
     sensorData != null && sensorData.soil_moisture < SOIL_MOISTURE_DRY_THRESHOLD
   const isOnline = deviceQuery.data?.is_online ?? false
+  const isPumpOn = deviceQuery.data?.pump_on ?? false
 
   const cards = [
     {
@@ -85,6 +89,28 @@ export function SectionCards() {
             </CardHeader>
           </Card>
         ))}
+
+        <Card className="@container/card">
+          <CardHeader>
+            <CardDescription>{t("pumpControl.label")}</CardDescription>
+            <CardTitle className="text-2xl font-semibold @[250px]/card:text-3xl">
+              {deviceQuery.isLoading
+                ? t("loading")
+                : isPumpOn
+                  ? t("pumpControl.on")
+                  : t("pumpControl.off")}
+            </CardTitle>
+          </CardHeader>
+          <CardFooter>
+            <Button
+              variant={isPumpOn ? "destructive" : "default"}
+              disabled={togglePump.isPending || deviceQuery.isLoading}
+              onClick={() => togglePump.mutate(!isPumpOn)}
+            >
+              {isPumpOn ? t("pumpControl.turnOff") : t("pumpControl.turnOn")}
+            </Button>
+          </CardFooter>
+        </Card>
       </div>
     </div>
   )

@@ -14,6 +14,13 @@
       "online": "Perangkat Online",
       "offline": "Perangkat Offline"
     },
+    "pumpControl": {
+      "label": "Pompa Misting",
+      "on": "Menyala",
+      "off": "Mati",
+      "turnOn": "Nyalakan Pompa",
+      "turnOff": "Matikan Pompa"
+    },
     "loading": "Memuat...",
     "error": "Gagal memuat"
   },
