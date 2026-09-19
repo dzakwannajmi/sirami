@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 19 September 2026 (mode Auto/Manual pompa, dark mode, README, semua item "kerjakan aja semuanya" kecuali Vercel)
+Terakhir diperbarui: 19 September 2026 (fix crash Realtime device_status, ditemukan Najmi lewat npm run dev)
 
 ## Fase saat ini
 
@@ -56,6 +56,12 @@ Lanjutan dari login Supabase Auth di atas. Semua item berikut sudah selesai kecu
 - **Kunci `/sensor` (opsional, aman-default)**: `POST /sensor` (dipanggil ESP32) sekarang BISA dikunci pakai header `X-Device-Key` yang dicocokkan ke env var `DEVICE_API_KEY` di `apps/api/.env`. SENGAJA opsional (default kosong = tidak ada pengecekan sama sekali, sama seperti sebelumnya) karena firmware ESP32 di luar cakupan repo ini — kalau langsung dipaksa wajib, semua data dari device fisik Najmi bakal ditolak begitu deploy sampai firmware-nya diupdate, dan Claude tidak bisa mengedit firmware itu. Kalau Najmi mau aktifkan: isi `DEVICE_API_KEY` di `.env`, DAN update sketch ESP32 supaya kirim header yang sama, dua-duanya sekaligus, jangan cuma satu sisi.
 - **README + `.env.example`**: README diperluas dari cuma `npm install && npm run dev` jadi mencakup migrasi, isi kedua file env, cara buat akun admin, cara jalankan dua server. `apps/web/.env.example` baru dibuat (sebelumnya cuma `apps/api` yang punya) — sempat ketahuan `apps/web/.gitignore` punya aturan `.env*` tanpa pengecualian, jadi file barunya nyaris tidak pernah ter-commit sama sekali, sudah ditambah `!.env.example` supaya bisa lolos, `.env`/`.env.local` asli tetap diabaikan seperti biasa.
 - Semua perubahan di atas sudah lolos `tsc --noEmit` (apps/web di device bridge, apps/api lewat workspace cloud Claude seperti sebelumnya) dan `eslint` bersih. Dua kasus lint `react-hooks/set-state-in-effect` (aturan yang cukup ketat di project ini, melarang `setState` sinkron langsung di badan efek) ditemukan dan diperbaiki dengan pola yang direkomendasikan React sendiri: "adjust state during render" untuk sinkronisasi input threshold ke nilai server, dan swap ikon dark/light murni lewat CSS (`dark:hidden`) tanpa state "mounted" sama sekali.
+
+## Fix crash Realtime channel device_status (ditemukan Najmi lewat `npm run dev`)
+
+Begitu Najmi coba `npm run dev` sesuai saran di atas, dashboard langsung crash: "cannot add `postgres_changes` callbacks for realtime:device_status_changes after `subscribe()`". Bug yang sama persis dengan crash `useSensorHistory` sebelumnya di sesi ini, sumbernya juga sama: `useDeviceStatus` pakai nama channel Realtime yang tetap (`"device_status_changes"`), aman selama cuma `SectionCards` yang memanggilnya. `PumpSettingsCard` (baru ditambahkan sesi ini) ikut memanggil `useDeviceStatus`, jadi sekarang ada dua konsumen sekaligus — keduanya berebut channel Supabase dengan nama sama, panggilan `.on()` kedua jatuh ke channel yang sudah `.subscribe()` dan error.
+
+Diperbaiki dengan pola yang sama seperti sebelumnya: nama channel unik per instance lewat `useId()`. Sekalian diterapkan juga ke `useSensorData` dan `usePumpActivity` meskipun keduanya baru punya satu pemanggil saat ini — supaya bug yang sama tidak muncul lagi begitu ada komponen baru yang ikut memakainya nanti. Sudah lolos `tsc --noEmit` dan `eslint` bersih.
 
 ## Insiden git (selesai dibereskan)
 
