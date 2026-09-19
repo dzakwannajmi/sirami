@@ -67,14 +67,17 @@
   "nav": {
     "dashboard": "Dasbor",
     "team": "Tim",
-    "simulation": "Simulasi"
+    "simulation": "Simulasi",
+    "logout": "Keluar"
   },
   "login": {
     "title": "Selamat Datang Kembali",
     "description": "Masuk untuk mengakses dashboard Sirami",
     "username": "Username",
     "password": "Password",
-    "submit": "Masuk"
+    "submit": "Masuk",
+    "error": "Username atau password salah.",
+    "submitting": "Sedang masuk..."
   },
   "team": {
     "title": "Tim",

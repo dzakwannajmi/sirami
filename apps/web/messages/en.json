@@ -67,14 +67,17 @@
   "nav": {
     "dashboard": "Dashboard",
     "team": "Team",
-    "simulation": "Simulation"
+    "simulation": "Simulation",
+    "logout": "Log out"
   },
   "login": {
     "title": "Welcome Back",
     "description": "Sign in to access the Sirami dashboard",
     "username": "Username",
     "password": "Password",
-    "submit": "Sign In"
+    "submit": "Sign In",
+    "error": "Invalid username or password.",
+    "submitting": "Signing in..."
   },
   "team": {
     "title": "Team",
