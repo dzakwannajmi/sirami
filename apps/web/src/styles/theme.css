@@ -1,0 +1,290 @@
+/* ========================================
+   ANTHROPIC DESIGN SYSTEM (monochrome)
+   Sumber token: docs/design-system.md
+   Setiap variabel di bawah menandai apakah nilainya
+   diambil langsung dari sumber ("dari sumber") atau
+   diturunkan karena sumber tidak menyediakannya
+   ("turunan, belum diverifikasi") — sumbernya adalah
+   spesifikasi situs marketing anthropic.com, bukan
+   dashboard aplikasi, jadi sebagian token UI tidak
+   ada padanannya di sana.
+   ======================================== */
+
+:root {
+  /* ---------- Colors (dari sumber) ---------- */
+
+  --primary: #141413;
+  --on-primary: #ffffff;
+  --background: #faf9f5;
+  --surface: #141413;
+  --border: #141413;
+  --foreground: #141413;
+  --text-muted: #faf9f5;
+
+  /* ---------- Colors (turunan, belum diverifikasi) ----------
+     Sumber tidak mendefinisikan warna hover, teks sekunder,
+     atau border dengan bobot berbeda karena situs marketing
+     tidak butuh itu. Nilai berikut dibuat supaya theme ini
+     tetap bisa dipakai untuk komponen dashboard, dicek lagi
+     saat implementasi UI beneran dimulai. */
+
+  --surface-hover: color-mix(in srgb, var(--surface) 90%, white 10%);
+  --text-secondary: color-mix(in srgb, var(--foreground) 70%, var(--background) 30%);
+  --border-strong: var(--border);
+
+  --white: #ffffff;
+  --black: #000000;
+
+
+  /* ---------- Typography (dari sumber) ---------- */
+
+  --font-sans: "Anthropic Sans", Arial, sans-serif;
+  --font-mono: "Anthropic Mono", Arial, sans-serif;
+
+  --text-display-size: 58px;
+  --text-display-weight: 700;
+  --text-display-leading: 1.1;
+
+  --text-heading-size: 58px;
+  --text-heading-weight: 700;
+  --text-heading-leading: 1.1;
+
+  --text-body-size: 12px;
+  --text-body-weight: 400;
+  --text-body-leading: 1.4;
+  --text-body-tracking: -0.24px;
+
+  --text-mono-size: 16px;
+  --text-mono-weight: 400;
+  --text-mono-leading: 1.4;
+
+
+  /* ---------- Spacing scale (dari sumber, base 2px) ---------- */
+
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 22px;
+  --space-7: 58px;
+  --space-8: 68px;
+
+
+  /* ---------- Radius (dari sumber) ---------- */
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+
+  /* ---------- Shadows (dari sumber) ---------- */
+
+  --shadow-card: rgba(0, 0, 0, 0.01) 0px 2px 2px 0px, rgba(0, 0, 0, 0.02) 0px 4px 4px 0px, rgba(0, 0, 0, 0.04) 0px 16px 24px 0px;
+  --shadow-elevated: rgba(0, 0, 0, 0.01) 0px 2px 2px 0px, rgba(0, 0, 0, 0.02) 0px 4px 4px 0px, rgba(0, 0, 0, 0.04) 0px 16px 24px 0px;
+
+
+  /* ---------- Motion (dari sumber) ---------- */
+
+  --duration-fast: 100ms;
+  --duration-base: 200ms;
+  --duration-slow: 800ms;
+  --easing-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+
+  /* ---------- Breakpoint (dari sumber, dipakai lewat media query manual) ---------- */
+
+  --breakpoint-md: 768px;
+}
+
+
+/* ========================================
+   BASE
+   ======================================== */
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-leading);
+  letter-spacing: var(--text-body-tracking);
+}
+
+
+/* ========================================
+   TYPOGRAPHY
+
+   Catatan: sumber memberi nilai identik untuk display
+   dan heading (58px/700/1.1). Ini cukup untuk hero text
+   di landing page, tapi dashboard butuh hierarki h1/h2/h3
+   yang berbeda. Skala turunan di bawah (h2, h3) BUKAN dari
+   sumber, cuma perkiraan proporsional supaya ada hierarki
+   sebelum keputusan resmi dibuat saat build dashboard.
+   ======================================== */
+
+h1 {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  font-weight: var(--text-display-weight);
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-leading);
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  font-weight: var(--text-heading-weight);
+  font-size: clamp(28px, 4vw, 40px); /* turunan, belum diverifikasi */
+  line-height: var(--text-heading-leading);
+}
+
+h3 {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  font-weight: 600; /* turunan, belum diverifikasi */
+  font-size: 20px; /* turunan, belum diverifikasi */
+  line-height: 1.3; /* turunan, belum diverifikasi */
+}
+
+p {
+  color: var(--text-secondary);
+  line-height: var(--text-body-leading);
+}
+
+
+/* ========================================
+   NAVIGATION / UI
+   ======================================== */
+
+nav,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-sans);
+}
+
+button {
+  font-size: var(--text-body-size);
+  font-weight: 500; /* turunan, belum diverifikasi */
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    opacity var(--duration-fast) var(--easing-standard);
+}
+
+
+/* ========================================
+   CODE / TECHNICAL
+   ======================================== */
+
+code,
+pre,
+.command {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-size);
+  font-weight: var(--text-mono-weight);
+  line-height: var(--text-mono-leading);
+}
+
+
+/* ========================================
+   SURFACES
+   ======================================== */
+
+.card {
+  background: var(--surface);
+  color: var(--on-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: background-color var(--duration-base) var(--easing-standard);
+}
+
+.card:hover {
+  background: var(--surface-hover);
+}
+
+.card-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+
+/* ========================================
+   BORDERS
+   ======================================== */
+
+.divider {
+  border-color: var(--border);
+}
+
+
+/* ========================================
+   ACCESSIBILITY
+
+   Diambil langsung dari bagian Accessibility di
+   docs/design-system.md.
+   ======================================== */
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.dark :focus-visible,
+[data-surface="dark"] :focus-visible {
+  outline-color: var(--on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 50ms !important;
+    transition-duration: 50ms !important;
+  }
+}
+
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (min-width: 768px) {
+  /* breakpoint tunggal dari sumber (--breakpoint-md),
+     dipakai manual di sini karena CSS tidak bisa baca
+     custom property di dalam media query */
+}
+
+
+/* ========================================
+   DESIGN DIRECTION
+   ======================================== */
+
+/*
+   Sumber      : docs/design-system.md (anthropic-DESIGN.md)
+   Palet       : monokrom, 2 warna (primary #141413, background #faf9f5)
+   Accent      : TIDAK ADA di sumber. Sumber menyebutkan situs marketing
+                 anthropic.com sengaja tidak pakai warna aksen, mengandalkan
+                 opacity/interaksi/komponen untuk penekanan.
+
+                 RISIKO untuk dashboard Sirami: status "tanah kering",
+                 "pompa menyala", "perangkat offline" biasanya butuh warna
+                 semantik (hijau/kuning/merah) supaya cepat dibaca sekilas.
+                 Skema 2-warna murni ini belum menjawab kebutuhan itu.
+                 Ini keputusan terbuka, didiskusikan sebelum halaman
+                 status/monitoring mulai dibangun, jangan pilih warna
+                 semantik sepihak saat coding.
+
+   Typography  : Anthropic Sans untuk semua teks (display/heading/body),
+                 Anthropic Mono untuk kode. Tidak ada font serif.
+   Motion      : cepat dan snappy (100-200ms untuk interaksi biasa,
+                 800ms untuk animasi besar), easing cubic-bezier(0.16, 1, 0.3, 1)
+   Visual      : minimalis institusional, kontras tinggi, shadow nyaris
+                 tidak terlihat, dense (body text kecil, 12px)
+*/

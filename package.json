@@ -1,0 +1,7 @@
+{
+  "name": "sirami",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ]
+}
