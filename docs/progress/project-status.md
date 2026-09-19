@@ -4,7 +4,7 @@ Terakhir diperbarui: 19 September 2026
 
 ## Fase saat ini
 
-Fase 1 (Setup), Fase 2 (Monitoring), dan Fase 3 (Kontrol) selesai dan terverifikasi jalan di browser Najmi (dashboard tampil, kartu sensor live, language switcher ID/EN, tombol pompa mengubah `device_status.pump_on`). Fase 4 (Riwayat) sudah diimplementasikan di kode dan tampilannya sudah dikonfirmasi sesuai harapan Najmi.
+Fase 1 (Setup), Fase 2 (Monitoring), Fase 3 (Kontrol), dan Fase 4 (Riwayat) selesai dan terverifikasi jalan di browser Najmi. Fase 5 (Polish) sedang berjalan: tiga keputusan terbuka (warna status, sidebar, theme.css/Team/login) sudah diputuskan Najmi dan sudah diimplementasikan.
 
 ## Ringkasan kerja
 
@@ -12,8 +12,10 @@ Fase 1 (Setup), Fase 2 (Monitoring), dan Fase 3 (Kontrol) selesai dan terverifik
 - `apps/api`: POST /sensor (ingest ESP32), GET /health (bukti koneksi Supabase), PATCH /control/pump (Fase 3, ubah `pump_on`).
 - `apps/web`: useSensorData/useDeviceStatus (TanStack Query + Realtime, live tanpa refresh manual), useTogglePump (mutation dengan optimistic update), useSensorHistory (Fase 4, riwayat per rentang waktu + Realtime append).
 - next-intl penuh: locale di URL (/id default, /en), middleware, route group [locale], LanguageSwitcher di header dashboard dan halaman login. Sudah dikonfirmasi jalan oleh Najmi.
-- SectionCards: kartu suhu/kelembaban tanah/kelembaban udara/cahaya + status tanah + status device online/offline + kartu kontrol pompa (tombol nyala/mati).
+- SectionCards: kartu suhu/kelembaban tanah/kelembaban udara/cahaya + status tanah + status device online/offline + kartu kontrol pompa (tombol nyala/mati, variant `outline` saat nyala, bukan `destructive` — nyala bukan kondisi bahaya).
 - ChartAreaInteractive: grafik riwayat data sensor asli (bukan mock lagi), selector metrik (suhu/kelembaban tanah/kelembaban udara/cahaya) dan rentang waktu (24 jam/7 hari/30 hari).
+- Halaman Team (`/team`): satu kartu preview (`ProfileCard`, adaptasi reactbits, efek warna diredam ke grayscale) menampilkan nama asli Najmi, tanpa data anggota tim lain — sengaja pratinjau saja, bukan roster lengkap (lihat Fase 5 di bawah).
+- Halaman login (`/login`): form username/password polos (bukan lagi boilerplate Apple/Google), logic verifikasi ke database belum ada — menunggu fase auth beneran nanti.
 - Threshold "tanah kering" (30%) masih placeholder, belum dikalibrasi ke sensor asli.
 - DataTable masih mock (data dummy dokumen review), belum termasuk Fitur Wajib fase manapun, dibiarkan dulu sampai ada keputusan eksplisit dari Najmi.
 
@@ -37,22 +39,26 @@ Status sekarang: `main` satu-satunya branch di repo, sudah jadi default branch. 
 
 ## Fase 5: Polish (sedang berjalan)
 
-Sudah selesai: warna status diselesaikan (aksen semantik terbatas, `--destructive` di `globals.css` diredam dan HANYA dipakai untuk indikator butuh perhatian: tanah kering, device offline; tombol pompa tidak lagi pakai warna itu). Sidebar dibersihkan dari nav mati bawaan shadcn (Lifecycle/Analytics/Projects/Settings/Get Help/Search/Data Library/Reports/Word Assistant, semua menuju "#"), branding palsu "Acme Inc.", dan menu akun user palsu (nav-user.tsx, avatar yang filenya tidak ada). File yang jadi dead code dihapus (nav-documents.tsx, nav-secondary.tsx, nav-projects.tsx, nav-user.tsx, team-switcher.tsx).
+Tiga keputusan sudah diambil Najmi dan sudah diimplementasikan:
 
-Temuan besar yang masih menunggu keputusan Najmi: `theme.css` (desain monokrom Anthropic yang didokumentasikan CLAUDE.md sebagai wajib dipakai) TIDAK PERNAH di-import di kode manapun. Tampilan dashboard yang sekarang jalan sepenuhnya dari palet default shadcn di `globals.css` (oklch, background putih, bukan cream `#faf9f5`), bukan dari token di `theme.css`. Perlu diputuskan: selaraskan `globals.css` ke token asli `theme.css`, atau anggap `theme.css` usang dan update dokumentasinya mengikuti kondisi nyata.
+1. **Warna status** — "aksen semantik terbatas": `--destructive` di `globals.css` diredam dan HANYA dipakai untuk indikator butuh perhatian (tanah kering, device offline). Tombol pompa tidak lagi pakai warna itu saat nyala.
+2. **Sidebar** — dibersihkan dari nav mati bawaan shadcn (Lifecycle/Analytics/Projects/Settings/Get Help/Search/Data Library/Reports/Word Assistant, semua menuju "#"), branding palsu "Acme Inc.", dan menu akun user palsu (nav-user.tsx, avatar yang filenya tidak ada). File dead code dihapus (nav-documents.tsx, nav-secondary.tsx, nav-projects.tsx, nav-user.tsx, team-switcher.tsx). `staggered-menu` reactbits sengaja tidak dipakai di sini — disimpan untuk landing page terpisah nanti, per keputusan Najmi.
+3. **theme.css, Team, login** — Najmi menjawab: "iya pakai theme.css dan buat team tidak usah dulu tapi cukup tampilkan satu card aja aku mau lihat tampilannya buat login nanti tidak perlu google dan apple karena itu pure dari database aja seperti admin dan pw nya gitu". Tiga hal ini sudah dikerjakan:
+   - `theme.css` (token desain monokrom Anthropic) ternyata tidak pernah di-import ke kode manapun — dashboard sebelumnya jalan dari palet default shadcn. Sekarang nilai `theme.css` (background cream `#faf9f5`, foreground `#141413`, turunan `color-mix()` untuk secondary/muted/accent/sidebar) sudah disalin ke `:root` di `globals.css` (arsitektur Tailwind v4 `@theme inline` baca token dari sana, bukan dari file yang di-`@import` langsung). Card/popover/sidebar sengaja dibiarkan terang (cream), belum diinversi jadi blok gelap solid seperti satu baris di `design-system.md` — ditandai jelas di komentar `theme.css` sebagai keputusan yang gampang diubah kalau Najmi mau tampilan lebih tegas. Mode gelap (`.dark`) tidak disentuh, belum ada toggle-nya.
+   - Halaman Team (`/team`) dibuat dengan satu `ProfileCard` (adaptasi TypeScript dari reactbits, fisika tilt 3D dipertahankan, semua warna—pita holografik pelangi, glow biru, glare ungu/biru, gradasi teks nama—diredam ke grayscale sesuai CLAUDE.md 3.1) menampilkan nama asli Najmi saja, dengan catatan di halaman bahwa ini pratinjau tampilan, bukan roster lengkap. Nav "Team" di sidebar sudah dikembalikan, sekarang menuju rute nyata.
+   - Halaman login disederhanakan jadi form username/password polos (tanpa Apple/Google, tanpa sign-up/forgot-password/ToS), branding diganti ke "Sirami". Logic verifikasi ke database sengaja belum ditulis (`nanti`), submit handler saat ini cuma mencegah full-page reload.
 
-Halaman Tim (referensi komponen `profile-card` reactbits) belum dibuat, menunggu data anggota tim asli dari Najmi (tidak boleh pakai data contoh/placeholder di kode produksi sesuai CLAUDE.md Bagian 4).
-
-Halaman login (`(auth)/login`) masih boilerplate shadcn 100% (tombol Apple/Google palsu, tidak ada logic, branding "Acme Inc."), tidak ada di Fitur Wajib, belum diputuskan mau dihapus, disederhanakan, atau memang direncanakan jadi fitur auth beneran nanti.
+Belum ada di Fase 5: cek responsif menyeluruh di HP (Definisi Selesai "Dashboard bisa dibuka di HP dan desktop tanpa elemen rusak") — komponen shadcn yang dipakai sejauh ini sudah responsive-by-default, tapi belum ada pengecekan manual end-to-end oleh Najmi di perangkat HP asli.
 
 ## Belum selesai / perlu tindakan Najmi
 
-- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi, beberapa commit lokal menunggu.
+- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 8 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page.
 - Deploy ke Vercel, belum dilakukan.
+- Cek manual tampilan dashboard di HP asli (bagian dari Definisi Selesai Fase 5).
 - Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli.
-- Putuskan nasib `DataTable` (hapus, ganti jadi tabel riwayat data sensor, atau biarkan sampai Fase 5).
+- Putuskan nasib `DataTable` (hapus, ganti jadi tabel riwayat data sensor, atau biarkan).
+- Logic auth database beneran untuk halaman login (sengaja ditunda Najmi, "nanti").
 - Kalau ada layanan deploy yang terhubung ke repo, cek pengaturan branch-nya sudah menunjuk ke `main`.
-- Fase 5 (Polish): UI rapi dan responsif di HP dan desktop, belum dimulai.
 
 ## Keputusan arsitektur yang sudah disepakati
 
@@ -60,5 +66,6 @@ Halaman login (`(auth)/login`) masih boilerplate shadcn 100% (tombol Apple/Googl
 - Skema single-device, tanpa device_id.
 - Data fetching: TanStack Query.
 - i18n: next-intl, locale di URL, default id.
+- Auth (rencana): database-backed, satu akun admin (username + password), tanpa OAuth pihak ketiga.
 
 Catatan: file ini sekarang dijaga otomatis oleh Claude setelah tiap fase selesai, tidak perlu diedit manual oleh Najmi.
