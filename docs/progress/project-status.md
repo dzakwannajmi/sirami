@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 19 September 2026 (halaman Simulasi Wokwi ditambahkan)
+Terakhir diperbarui: 19 September 2026 (halaman Simulasi disembunyikan sementara)
 
 ## Fase saat ini
 
@@ -18,7 +18,7 @@ Fase 1 (Setup), Fase 2 (Monitoring), Fase 3 (Kontrol), dan Fase 4 (Riwayat) sele
 - Halaman login (`/login`): form username/password polos (bukan lagi boilerplate Apple/Google), logic verifikasi ke database belum ada — menunggu fase auth beneran nanti.
 - Threshold "tanah kering" (30%) masih placeholder, belum dikalibrasi ke sensor asli.
 - DataTable masih mock (data dummy dokumen review), belum termasuk Fitur Wajib fase manapun, dibiarkan dulu sampai ada keputusan eksplisit dari Najmi.
-- Halaman Simulasi (`/simulasi`): embed iframe langsung ke project Wokwi (https://wokwi.com/projects/475222870283240449), plus tombol "Buka di Wokwi" sebagai cadangan. Wokwi TIDAK punya mode embed resmi, ini cuma URL project biasa dipasang di iframe -- jalan di praktiknya tapi bisa berhenti jalan kapan saja kalau Wokwi ubah kebijakan mereka. Simulasi juga tidak otomatis jalan, pengunjung harus klik Play manual di dalam iframe-nya.
+- Halaman Simulasi: DISEMBUNYIKAN SEMENTARA atas permintaan Najmi. Riwayatnya: awalnya dibuat sebagai embed Wokwi (`/simulasi`, iframe ke project Wokwi Najmi), lalu Najmi minta pindah ke Tinkercad supaya lebih interaktif. Percobaan pindah ke Tinkercad terhenti karena dua alasan konkret: (1) Tinkercad tidak punya part ESP32 maupun DHT22 sama sekali (sudah dicek langsung lewat pencarian komponennya, hasilnya kosong), jadi replika presisi dari rangkaian Wokwi tidak memungkinkan; (2) wiring kabel antar komponen di kanvas Tinkercad lewat automation koordinat piksel terbukti terlalu tidak presisi dan berisiko (beberapa percobaan malah menggeser komponen atau kanvas, bukan bikin kabel), jadi dihentikan sebelum merusak apa pun. Najmi lalu memutuskan untuk sementara tidak menampilkan halaman ini sama sekali daripada memaksakan salah satu opsi. Yang terjadi di kode: link sidebar "Simulasi" dihapus, dan folder route-nya di-rename dari `simulasi` jadi `_simulasi_hidden` (konvensi Next.js: folder berawalan underscore tidak dirouting), jadi `/simulasi` sekarang 404. Kode halaman lama (embed Wokwi) TIDAK dihapus, cuma diparkir, gampang dikembalikan kalau Najmi mau lanjutkan nanti (baik lanjut Wokwi atau lanjut coba Tinkercad, mungkin dengan Najmi sendiri yang selesaikan wiring-nya karena itu jauh lebih cepat dikerjakan manusia langsung daripada lewat automation).
 
 ## Fase 3: Kontrol pompa
 
@@ -67,7 +67,7 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 
 ## Belum selesai / perlu tindakan Najmi
 
-- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 13 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page, redesign Supabase, fix bug CSS, fix dropdown, halaman Simulasi.
+- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 14 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page, redesign Supabase, fix bug CSS, fix dropdown, halaman Simulasi, halaman Simulasi disembunyikan.
 - Deploy ke Vercel, belum dilakukan.
 - Cek manual tampilan dashboard di HP asli (bagian dari Definisi Selesai Fase 5).
 - Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli.
