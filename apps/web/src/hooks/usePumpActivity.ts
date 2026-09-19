@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useId } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { supabase } from "@/lib/supabase/client"
@@ -15,8 +15,14 @@ export const PUMP_ACTIVITY_QUERY_KEY = ["pumpActivity"] as const
 // same pattern as useSensorHistory, but a flat capped list instead of
 // a time-range query, since this is a supplementary log rather than a
 // primary chart/table data source.
+//
+// Only PumpActivityLog calls this today; uses useId() for the
+// channel name anyway (see useDeviceStatus's comment) so a second
+// caller later does not repeat the same crash that hook already hit
+// once this session.
 export function usePumpActivity() {
   const queryClient = useQueryClient()
+  const instanceId = useId()
 
   const query = useQuery({
     queryKey: PUMP_ACTIVITY_QUERY_KEY,
@@ -25,7 +31,7 @@ export function usePumpActivity() {
 
   useEffect(() => {
     const channel = supabase
-      .channel("pump_activity_changes")
+      .channel(`pump_activity_changes_${instanceId}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "pump_activity" },
@@ -42,7 +48,7 @@ export function usePumpActivity() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [queryClient])
+  }, [queryClient, instanceId])
 
   return query
 }
