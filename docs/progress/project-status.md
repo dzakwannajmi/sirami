@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 19 September 2026 (halaman Simulasi disembunyikan sementara)
+Terakhir diperbarui: 19 September 2026 (DataTable mock diganti tabel riwayat sensor asli)
 
 ## Fase saat ini
 
@@ -17,7 +17,7 @@ Fase 1 (Setup), Fase 2 (Monitoring), Fase 3 (Kontrol), dan Fase 4 (Riwayat) sele
 - Halaman Team (`/team`): satu kartu preview (`ProfileCard`, adaptasi reactbits, efek warna diredam ke grayscale) menampilkan nama asli Najmi, tanpa data anggota tim lain — sengaja pratinjau saja, bukan roster lengkap (lihat Fase 5 di bawah).
 - Halaman login (`/login`): form username/password polos (bukan lagi boilerplate Apple/Google), logic verifikasi ke database belum ada — menunggu fase auth beneran nanti.
 - Threshold "tanah kering" (30%) masih placeholder, belum dikalibrasi ke sensor asli.
-- DataTable masih mock (data dummy dokumen review), belum termasuk Fitur Wajib fase manapun, dibiarkan dulu sampai ada keputusan eksplisit dari Najmi.
+- `DataTable` boilerplate (skema dummy "document review", drag reorder, row selection, drawer) sudah DIHAPUS total, diganti `SensorHistoryTable` (`apps/web/src/components/sensor-history-table.tsx`): tabel baca-saja, cuma sorting + pagination (tanpa drag/selection/filter, sengaja lebih sederhana), pakai `useSensorHistory` yang sudah ada, selector rentang waktu sendiri (24 Jam/7 Hari/30 Hari sama seperti grafik), lima kolom bisa diurutkan (waktu, suhu, kelembaban tanah, kelembaban udara, cahaya), default urut waktu terbaru dulu. Key i18n baru `dashboard.table.*` ditambahkan ke `id.json` dan `en.json`. Sudah lolos `tsc --noEmit` dan `eslint` bersih; `next build` penuh tidak bisa dites di sesi ini karena mesin lokal tidak ada akses jaringan ke registry npm untuk unduh binary SWC platform-nya, jadi verifikasi visual akhir tetap perlu dilakukan Najmi sendiri lewat `npm run dev`.
 - Halaman Simulasi: DISEMBUNYIKAN SEMENTARA atas permintaan Najmi. Riwayatnya: awalnya dibuat sebagai embed Wokwi (`/simulasi`, iframe ke project Wokwi Najmi), lalu Najmi minta pindah ke Tinkercad supaya lebih interaktif. Percobaan pindah ke Tinkercad terhenti karena dua alasan konkret: (1) Tinkercad tidak punya part ESP32 maupun DHT22 sama sekali (sudah dicek langsung lewat pencarian komponennya, hasilnya kosong), jadi replika presisi dari rangkaian Wokwi tidak memungkinkan; (2) wiring kabel antar komponen di kanvas Tinkercad lewat automation koordinat piksel terbukti terlalu tidak presisi dan berisiko (beberapa percobaan malah menggeser komponen atau kanvas, bukan bikin kabel), jadi dihentikan sebelum merusak apa pun. Najmi lalu memutuskan untuk sementara tidak menampilkan halaman ini sama sekali daripada memaksakan salah satu opsi. Yang terjadi di kode: link sidebar "Simulasi" dihapus, dan folder route-nya di-rename dari `simulasi` jadi `_simulasi_hidden` (konvensi Next.js: folder berawalan underscore tidak dirouting), jadi `/simulasi` sekarang 404. Kode halaman lama (embed Wokwi) TIDAK dihapus, cuma diparkir, gampang dikembalikan kalau Najmi mau lanjutkan nanti (baik lanjut Wokwi atau lanjut coba Tinkercad, mungkin dengan Najmi sendiri yang selesaikan wiring-nya karena itu jauh lebih cepat dikerjakan manusia langsung daripada lewat automation).
 
 ## Fase 3: Kontrol pompa
@@ -67,12 +67,12 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 
 ## Belum selesai / perlu tindakan Najmi
 
-- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 14 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page, redesign Supabase, fix bug CSS, fix dropdown, halaman Simulasi, halaman Simulasi disembunyikan.
+- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 15 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page, redesign Supabase, fix bug CSS, fix dropdown, halaman Simulasi, halaman Simulasi disembunyikan, DataTable diganti tabel riwayat sensor.
 - Deploy ke Vercel, belum dilakukan.
 - Cek manual tampilan dashboard di HP asli (bagian dari Definisi Selesai Fase 5).
 - Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli.
-- Putuskan nasib `DataTable` (hapus, ganti jadi tabel riwayat data sensor, atau biarkan).
 - Logic auth database beneran untuk halaman login (sengaja ditunda Najmi, "nanti").
+- `@dnd-kit/*` di `package.json` sekarang tidak dipakai lagi (cuma dipakai `DataTable` lama yang sudah dihapus) — belum dihapus dari dependency, sengaja ditunda supaya tidak perlu jalankan install ulang di sesi ini, tunggu keputusan Najmi.
 - Kalau ada layanan deploy yang terhubung ke repo, cek pengaturan branch-nya sudah menunjuk ke `main`.
 
 ## Keputusan arsitektur yang sudah disepakati
