@@ -44,7 +44,20 @@
       "noData": "No data in this range yet"
     },
     "loading": "Loading...",
-    "error": "Failed to load"
+    "error": "Failed to load",
+    "table": {
+      "title": "Sensor Data Log",
+      "columns": {
+        "time": "Time"
+      },
+      "rows": "rows",
+      "page": "Page",
+      "of": "of",
+      "firstPage": "First page",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "lastPage": "Last page"
+    }
   },
   "languageSwitcher": {
     "label": "Language",

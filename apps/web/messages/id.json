@@ -44,7 +44,20 @@
       "noData": "Belum ada data pada rentang ini"
     },
     "loading": "Memuat...",
-    "error": "Gagal memuat"
+    "error": "Gagal memuat",
+    "table": {
+      "title": "Log Data Sensor",
+      "columns": {
+        "time": "Waktu"
+      },
+      "rows": "baris",
+      "page": "Halaman",
+      "of": "dari",
+      "firstPage": "Halaman pertama",
+      "previousPage": "Halaman sebelumnya",
+      "nextPage": "Halaman berikutnya",
+      "lastPage": "Halaman terakhir"
+    }
   },
   "languageSwitcher": {
     "label": "Bahasa",
