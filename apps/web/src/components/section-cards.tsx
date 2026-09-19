@@ -1,111 +1,91 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+
 import { Badge } from "@/components/ui/badge"
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { TrendingUpIcon, TrendingDownIcon } from "lucide-react"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useDeviceStatus } from "@/hooks/useDeviceStatus"
+import { useSensorData } from "@/hooks/useSensorData"
+
+// Placeholder threshold until the real ESP32 soil sensor is calibrated.
+// Below this soil_moisture percentage, the dashboard reports the soil
+// as dry. Needs Najmi to confirm once the sensor's real range is known.
+const SOIL_MOISTURE_DRY_THRESHOLD = 30
 
 export function SectionCards() {
+  const t = useTranslations("dashboard")
+  const sensorQuery = useSensorData()
+  const deviceQuery = useDeviceStatus()
+
+  const sensorData = sensorQuery.data
+  const isSoilDry =
+    sensorData != null && sensorData.soil_moisture < SOIL_MOISTURE_DRY_THRESHOLD
+  const isOnline = deviceQuery.data?.is_online ?? false
+
+  const cards = [
+    {
+      key: "temperature",
+      label: t("sensorCards.temperature.label"),
+      value: sensorData?.temperature,
+      unit: "°C",
+    },
+    {
+      key: "soilMoisture",
+      label: t("sensorCards.soilMoisture.label"),
+      value: sensorData?.soil_moisture,
+      unit: "%",
+    },
+    {
+      key: "airHumidity",
+      label: t("sensorCards.airHumidity.label"),
+      value: sensorData?.air_humidity,
+      unit: "%",
+    },
+    {
+      key: "light",
+      label: t("sensorCards.light.label"),
+      value: sensorData?.light_level,
+      unit: " lux",
+    },
+  ] as const
+
+  function formatValue(value: number | undefined, unit: string) {
+    if (sensorQuery.isLoading) return t("loading")
+    if (sensorQuery.error || value === undefined) return t("error")
+    return `${value}${unit}`
+  }
+
   return (
-    <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Total Revenue</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            $1,250.00
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <TrendingUpIcon
-              />
-              +12.5%
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Trending up this month{" "}
-            <TrendingUpIcon className="size-4" />
-          </div>
-          <div className="text-muted-foreground">
-            Visitors for the last 6 months
-          </div>
-        </CardFooter>
-      </Card>
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>New Customers</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            1,234
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <TrendingDownIcon
-              />
-              -20%
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Down 20% this period{" "}
-            <TrendingDownIcon className="size-4" />
-          </div>
-          <div className="text-muted-foreground">
-            Acquisition needs attention
-          </div>
-        </CardFooter>
-      </Card>
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Active Accounts</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            45,678
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <TrendingUpIcon
-              />
-              +12.5%
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Strong user retention{" "}
-            <TrendingUpIcon className="size-4" />
-          </div>
-          <div className="text-muted-foreground">Engagement exceed targets</div>
-        </CardFooter>
-      </Card>
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Growth Rate</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            4.5%
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline">
-              <TrendingUpIcon
-              />
-              +4.5%
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Steady performance increase{" "}
-            <TrendingUpIcon className="size-4" />
-          </div>
-          <div className="text-muted-foreground">Meets growth projections</div>
-        </CardFooter>
-      </Card>
+    <div className="flex flex-col gap-4 px-4 lg:px-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge variant={isSoilDry ? "destructive" : "outline"}>
+          {sensorQuery.isLoading
+            ? t("loading")
+            : isSoilDry
+              ? t("status.dry")
+              : t("status.good")}
+        </Badge>
+        <Badge variant={isOnline ? "outline" : "destructive"}>
+          {deviceQuery.isLoading
+            ? t("loading")
+            : isOnline
+              ? t("deviceStatus.online")
+              : t("deviceStatus.offline")}
+        </Badge>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
+        {cards.map((card) => (
+          <Card key={card.key} className="@container/card">
+            <CardHeader>
+              <CardDescription>{card.label}</CardDescription>
+              <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+                {formatValue(card.value, card.unit)}
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
     </div>
   )
 }

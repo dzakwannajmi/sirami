@@ -1,1 +1,25 @@
-{}
+{
+  "dashboard": {
+    "sensorCards": {
+      "temperature": { "label": "Suhu" },
+      "soilMoisture": { "label": "Kelembaban Tanah" },
+      "airHumidity": { "label": "Kelembaban Udara" },
+      "light": { "label": "Cahaya" }
+    },
+    "status": {
+      "dry": "Tanah Kering, Perlu Disiram",
+      "good": "Kondisi Baik"
+    },
+    "deviceStatus": {
+      "online": "Perangkat Online",
+      "offline": "Perangkat Offline"
+    },
+    "loading": "Memuat...",
+    "error": "Gagal memuat"
+  },
+  "languageSwitcher": {
+    "label": "Bahasa",
+    "id": "Indonesia",
+    "en": "Inggris"
+  }
+}
