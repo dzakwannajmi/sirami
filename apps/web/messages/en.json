@@ -53,7 +53,8 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "team": "Team"
+    "team": "Team",
+    "simulation": "Simulation"
   },
   "login": {
     "title": "Welcome Back",
@@ -65,5 +66,12 @@
   "team": {
     "title": "Team",
     "note": "This page is a preview of the profile card style only, the full team roster isn't in yet."
+  },
+  "simulation": {
+    "title": "Device Simulation",
+    "description": "Live circuit simulation of the Sirami ESP32 setup via Wokwi. Press Play inside the simulation to run it.",
+    "note": "This simulation is embedded from Wokwi (a third-party service), not a built-in Sirami feature. If it doesn't load, open it directly with the button below.",
+    "openInWokwi": "Open in Wokwi",
+    "playHint": "Click Play inside the simulation to run it, it doesn't start automatically."
   }
 }

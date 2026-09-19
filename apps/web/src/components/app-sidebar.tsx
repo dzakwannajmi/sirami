@@ -1,7 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { LayoutDashboardIcon, SproutIcon, UsersIcon } from "lucide-react"
+import { CpuIcon, LayoutDashboardIcon, SproutIcon, UsersIcon } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
 import { Link } from "@/lib/i18n/navigation"
@@ -22,6 +22,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: t("dashboard"),
       url: "/",
       icon: <LayoutDashboardIcon />,
+    },
+    {
+      title: t("simulation"),
+      url: "/simulasi",
+      icon: <CpuIcon />,
     },
     {
       title: t("team"),

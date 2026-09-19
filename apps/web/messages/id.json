@@ -53,7 +53,8 @@
   },
   "nav": {
     "dashboard": "Dasbor",
-    "team": "Tim"
+    "team": "Tim",
+    "simulation": "Simulasi"
   },
   "login": {
     "title": "Selamat Datang Kembali",
@@ -65,5 +66,12 @@
   "team": {
     "title": "Tim",
     "note": "Halaman ini masih pratinjau tampilan kartu profil, belum berisi data tim yang lengkap."
+  },
+  "simulation": {
+    "title": "Simulasi Perangkat",
+    "description": "Simulasi rangkaian ESP32 Sirami lewat Wokwi. Tekan tombol Play di dalam simulasi untuk menjalankannya.",
+    "note": "Simulasi ini ditampilkan lewat Wokwi (pihak ketiga), bukan fitur bawaan Sirami. Kalau tidak muncul, buka langsung lewat tombol di bawah.",
+    "openInWokwi": "Buka di Wokwi",
+    "playHint": "Klik Play di dalam simulasi untuk menjalankannya, tidak otomatis berjalan."
   }
 }
