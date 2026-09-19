@@ -16,15 +16,23 @@ Fase 1 (Setup) selesai dan terverifikasi jalan (GET /health, POST /sensor sukses
 - Threshold "tanah kering" (30%) masih placeholder, belum dikalibrasi ke sensor asli.
 - ChartAreaInteractive dan DataTable masih mock, itu jatah Fase 4.
 
-## Insiden git
+## Insiden git (selesai dibereskan)
 
-Riwayat commit lama (4 commit) hilang lewat re-init lokal (GitKraken) yang Najmi jalankan sendiri, bertepatan dengan sesi ini. Tidak ada di GitHub (belum pernah di-push), tidak bisa dipulihkan. File kerja tidak terpengaruh. Kondisi proyek dicatat ulang lewat feature branch (bukan langsung main), sesuai Bagian 5 CLAUDE.md.
+Riwayat commit lama (4 commit) hilang lewat re-init lokal (GitKraken) yang Najmi jalankan sendiri, bertepatan dengan sesi sebelumnya. Tidak ada di GitHub (belum pernah di-push), tidak bisa dipulihkan. File kerja tidak terpengaruh.
+
+Setelah insiden itu, repo GitHub `dzakwannajmi/sirami` sempat tidak punya branch `main` sama sekali (default branch-nya adalah `feature/restore-project-structure`, dan `feature/supabase-schema-setup` di-merge ke situ lewat PR #1, bukan ke `main`). Sudah dibereskan pada 19 September 2026:
+
+- `feature/restore-project-structure` di-rename jadi `main` di GitHub (lewat `gh api .../branches/.../rename`), jadi histori commit tetap utuh, tidak ada merge/PR tambahan yang dibutuhkan.
+- Sisa perubahan lokal yang belum ke-commit (penyederhanaan `docs/progress/project-status.md` jadi versi Bahasa Indonesia saja) di-commit lalu di-push langsung ke `main`.
+- Branch `feature/restore-project-structure` dan `feature/supabase-schema-setup` sudah dihapus, baik lokal maupun remote, karena isinya sudah menyatu semua ke `main`.
+
+Status sekarang: `main` satu-satunya branch di repo, sudah jadi default branch, histori lengkap dan bersih, working tree lokal Najmi sinkron dengan `origin/main` di commit `b85641f`.
 
 ## Belum selesai / perlu tindakan Najmi
 
-- Push branch `feature/restore-project-structure` lalu `feature/supabase-schema-setup`, buka PR.
 - Jalankan `npm run dev --workspace apps/web`, cek kartu sensor tampil dan update otomatis.
 - Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli.
+- Kalau ada layanan deploy (Vercel dll) yang terhubung ke repo, cek pengaturan branch-nya sudah menunjuk ke `main` (bukan nama branch lama).
 
 ## Keputusan arsitektur yang sudah disepakati
 
@@ -33,4 +41,4 @@ Riwayat commit lama (4 commit) hilang lewat re-init lokal (GitKraken) yang Najmi
 - Data fetching: TanStack Query.
 - i18n: next-intl, locale di URL, default id.
 
-Detail lengkap (bilingual ID/EN) ada di `docs/progress/project-status.md` dalam repo.
+Detail lengkap (dalam Bahasa Indonesia) ada di `docs/progress/project-status.md` dalam repo, di branch `main`.
