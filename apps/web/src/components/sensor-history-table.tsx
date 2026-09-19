@@ -194,7 +194,9 @@ export function SensorHistoryTable() {
         <CardAction>
           <Select value={range} onValueChange={(value) => setRange(value as RangeKey)}>
             <SelectTrigger className="w-32" size="sm" aria-label={t("history.rangeLabel")}>
-              <SelectValue />
+              <SelectValue>
+                {(value: RangeKey) => t(`history.range.${value}`)}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               {RANGE_OPTIONS.map((option) => (

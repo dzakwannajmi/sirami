@@ -90,7 +90,9 @@ export function ChartAreaInteractive() {
         <CardAction className="flex flex-wrap items-center gap-2">
           <Select value={metric} onValueChange={(value) => setMetric(value as MetricKey)}>
             <SelectTrigger className="w-40" size="sm" aria-label={t("history.metricLabel")}>
-              <SelectValue />
+              <SelectValue>
+                {(value: MetricKey) => t(`sensorCards.${value}.label`)}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               {METRIC_OPTIONS.map((option) => (
@@ -122,7 +124,9 @@ export function ChartAreaInteractive() {
               size="sm"
               aria-label={t("history.rangeLabel")}
             >
-              <SelectValue />
+              <SelectValue>
+                {(value: RangeKey) => t(`history.range.${value}`)}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               {RANGE_OPTIONS.map((option) => (
