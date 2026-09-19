@@ -52,7 +52,8 @@
     "en": "English"
   },
   "nav": {
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "team": "Team"
   },
   "login": {
     "title": "Welcome Back",
@@ -60,5 +61,9 @@
     "username": "Username",
     "password": "Password",
     "submit": "Sign In"
+  },
+  "team": {
+    "title": "Team",
+    "note": "This page is a preview of the profile card style only, the full team roster isn't in yet."
   }
 }

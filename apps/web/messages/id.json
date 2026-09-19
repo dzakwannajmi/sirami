@@ -52,7 +52,8 @@
     "en": "Inggris"
   },
   "nav": {
-    "dashboard": "Dasbor"
+    "dashboard": "Dasbor",
+    "team": "Tim"
   },
   "login": {
     "title": "Selamat Datang Kembali",
@@ -60,5 +61,9 @@
     "username": "Username",
     "password": "Password",
     "submit": "Masuk"
+  },
+  "team": {
+    "title": "Tim",
+    "note": "Halaman ini masih pratinjau tampilan kartu profil, belum berisi data tim yang lengkap."
   }
 }
