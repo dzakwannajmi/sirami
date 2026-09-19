@@ -41,7 +41,7 @@
      mendefinisikan token dashboard seperti muted/accent/sidebar.
      Nilai berikut diturunkan dengan color-mix() dari --canvas-soft
      dan --ink, dipakai di apps/web/src/app/globals.css untuk
-     --secondary/--muted/--accent/--chart-*/--sidebar-*. */
+     --secondary/--muted/--accent/--chart-N/--sidebar-N tokens. */
 
   --surface-hover: color-mix(in srgb, var(--canvas) 90%, var(--ink) 5%);
   --text-secondary: var(--ink-mute);

@@ -66,7 +66,7 @@
      are now a literal white instead of a color-mix, matching
      Supabase's actual bg/card split (page = --background off-white,
      content surfaces = pure white). --secondary/--muted/--accent/
-     --chart-*/--sidebar-* keep the SAME color-mix formulas as before
+     --chart-N and --sidebar-N tokens keep the SAME color-mix formulas as before
      (they derive from --background/--foreground), so they cascade to
      the new neutral tones automatically without needing their own
      edits. --border/--input dropped from near-black to a light
