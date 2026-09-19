@@ -20,7 +20,12 @@
     },
     "deviceStatus": {
       "online": "Perangkat Online",
-      "offline": "Perangkat Offline"
+      "offline": "Perangkat Offline",
+      "lastSeen": "Data terakhir",
+      "secondsAgo": "detik lalu",
+      "minutesAgo": "menit lalu",
+      "hoursAgo": "jam lalu",
+      "justNow": "baru saja"
     },
     "pumpControl": {
       "label": "Pompa Misting",

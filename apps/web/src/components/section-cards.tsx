@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { useDeviceStatus } from "@/hooks/useDeviceStatus"
+import { useRelativeSeconds } from "@/hooks/useRelativeSeconds"
 import { useSensorData } from "@/hooks/useSensorData"
 import { useTogglePump } from "@/hooks/useTogglePump"
 
@@ -28,6 +29,14 @@ export function SectionCards() {
   const isSoilDry = sensorData != null && sensorData.soil_moisture < dryThreshold
   const isOnline = deviceQuery.data?.is_online ?? false
   const isPumpOn = deviceQuery.data?.pump_on ?? false
+  const secondsSinceLastSeen = useRelativeSeconds(deviceQuery.data?.last_seen_at)
+
+  function formatLastSeen(seconds: number): string {
+    if (seconds < 5) return t("deviceStatus.justNow")
+    if (seconds < 60) return `${seconds} ${t("deviceStatus.secondsAgo")}`
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} ${t("deviceStatus.minutesAgo")}`
+    return `${Math.floor(seconds / 3600)} ${t("deviceStatus.hoursAgo")}`
+  }
 
   const cards = [
     {
@@ -79,6 +88,11 @@ export function SectionCards() {
               ? t("deviceStatus.online")
               : t("deviceStatus.offline")}
         </Badge>
+        {secondsSinceLastSeen !== null && (
+          <span className="text-xs text-muted-foreground">
+            {t("deviceStatus.lastSeen")}: {formatLastSeen(secondsSinceLastSeen)}
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">

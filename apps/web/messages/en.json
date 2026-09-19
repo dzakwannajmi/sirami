@@ -20,7 +20,12 @@
     },
     "deviceStatus": {
       "online": "Device Online",
-      "offline": "Device Offline"
+      "offline": "Device Offline",
+      "lastSeen": "Last data",
+      "secondsAgo": "seconds ago",
+      "minutesAgo": "minutes ago",
+      "hoursAgo": "hours ago",
+      "justNow": "just now"
     },
     "pumpControl": {
       "label": "Misting Pump",
