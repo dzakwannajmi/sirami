@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 19 September 2026 (fix label dropdown, radius disamakan, language switcher pakai Combobox)
+Terakhir diperbarui: 19 September 2026 (Supabase Auth login + proteksi endpoint /control/pump)
 
 ## Fase saat ini
 
@@ -32,6 +32,18 @@ Endpoint `PATCH /control/pump` di `apps/api/src/routes/control.ts`, menerima `{ 
 `getSensorHistory(hours)` di `queries.ts`, baca langsung dari `sensor_data` (anon key, bukan lewat `apps/api`), filter `recorded_at` dalam rentang jam yang dipilih, urut ascending, dibatasi 2000 baris. Hook `useSensorHistory(hours)`, cache per rentang waktu, Realtime menambah baris baru begitu ESP32 kirim data.
 
 `ChartAreaInteractive` ditulis ulang total (sebelumnya data visitor palsu bawaan shadcn): selector metrik + selector rentang waktu (24 Jam/7 Hari/30 Hari, default 24 Jam sesuai Definisi Selesai "minimal 24 jam terakhir"). Opsi 7/30 hari ditambahkan karena komponennya sudah ada, bisa dipangkas kalau Najmi mau lebih ketat ke guardrail anti-over-engineering. **Sudah dikonfirmasi Najmi, tampilan sesuai harapan.**
+
+## Fase 5: Login Supabase Auth + kunci endpoint pompa
+
+Najmi minta lanjutkan semua item dari daftar "apa lagi yang perlu ditambah" (deploy Vercel belakangan). Item pertama yang dikerjakan: risiko keamanan paling nyata, endpoint `PATCH /control/pump` yang sebelumnya bisa dipanggil siapa saja tanpa login sama sekali (endpoint ini menyalakan/mematikan pompa fisik).
+
+- **Login (`login-form.tsx`)**: sekarang beneran memanggil `supabase.auth.signInWithPassword`, bukan cuma `preventDefault`. Form tetap menampilkan field "Username" (bukan "Email") sesuai keputusan Najmi sebelumnya ("pure dari database... admin dan pw"), tapi Supabase Auth mewajibkan email untuk provider password-nya — jadi input di-mapping ke email di belakang layar (username polos seperti "admin" jadi "admin@sirami.local"; kalau Najmi ketik email lengkap, dipakai apa adanya). Tidak ada tabel akun custom, tetap murni Supabase Auth bawaan sesuai guardrail CLAUDE.md ("no custom auth system").
+- **AuthGuard (`components/auth-guard.tsx`, baru)**: membungkus layout dashboard, cek sesi tersimpan begitu halaman dimuat, redirect ke `/login` kalau tidak ada sesi. Berjalan di sisi client saja (tidak ada `@supabase/ssr` atau middleware cookie) karena dashboard ini memang sudah sepenuhnya `"use client"` dan single-admin, jadi menambah dependency baru untuk auth server-side dianggap tidak sepadan sesuai guardrail "no new dependency without a stated reason".
+- **Logout**: tombol baru di `site-header.tsx`, panggil `supabase.auth.signOut()` lalu redirect ke `/login`.
+- **Endpoint `/control/pump` dikunci**: `apps/web/src/lib/api/client.ts` sekarang menyertakan header `Authorization: Bearer <access_token>` dari sesi aktif. `apps/api/src/routes/control.ts` memverifikasi token itu lewat `supabaseAdmin.auth.getUser(token)` sebelum mengizinkan update, balas `401` kalau token tidak ada/tidak valid. Endpoint `POST /sensor` (dipanggil ESP32, bukan browser) BELUM dikunci — perlu mekanisme beda (semacam device secret di header), belum diputuskan, tercatat di bagian "Belum selesai" di bawah.
+- **Bug tsconfig ditemukan saat verifikasi**: `apps/api/tsconfig.json` ternyata punya `"types": []` (kosong) dengan baris `"types": ["node"]` DIKOMENTARI, padahal `@types/node` sudah terpasang di `package.json`. Akibatnya `process`, `node:fs`, `node:path`, dan `import.meta.dirname` semua gagal type-check di SETIAP file `apps/api` (bukan cuma yang diubah sesi ini) — celah lama yang belum ketahuan karena `tsc --noEmit` untuk `apps/api` belum pernah berhasil jalan sampai selesai di lingkungan mana pun yang dites sampai sekarang (baca detail di bawah). Sudah diperbaiki: `"types": ["node"]` diaktifkan, baris komentar sisa dihapus.
+- **Catatan jujur soal verifikasi `apps/api`**: mesin lokal Najmi (lewat device bridge) ternyata Linux ARM64, sedangkan `node_modules` di-install dari Mac Najmi (macOS ARM64) — jadi binary native `typescript@7` dan `esbuild`/`tsx` yang terpasang cuma versi macOS, tidak bisa jalan di lingkungan kerja Claude untuk sesi ini. `tsc --noEmit` untuk `apps/web` tetap bisa (typescript versi itu masih varian JS murni, bukan binary native). Untuk memverifikasi `apps/api`, source-nya (tanpa `node_modules`) disalin sementara ke workspace cloud Claude, `npm install` fresh di sana (platform Linux x64, cocok), `tsc --noEmit` lolos bersih, lalu semua file sementara itu dihapus lagi — tidak ada perubahan permanen di luar `tsconfig.json`. Ini murni keterbatasan lingkungan kerja Claude, BUKAN masalah di komputer Najmi sendiri — `npm run dev`/`tsc` di Mac Najmi seharusnya tetap jalan normal seperti biasa.
+- **Belum bisa diselesaikan penuh oleh Claude**: akun admin di Supabase Auth belum bisa dibuat otomatis. Baik lingkungan kerja lokal (device bridge) maupun workspace cloud Claude, dua-duanya tidak bisa menjangkau `*.supabase.co` proyek Najmi (device bridge memang tanpa akses internet sama sekali; workspace cloud diblokir allowlist jaringan organisasi Anthropic). Kredensial admin sudah digenerate Claude (email + password acak kuat) dan disampaikan ke Najmi langsung di chat (bukan di file/dokumen ini, supaya tidak tersimpan plaintext di git) — perlu ditambahkan manual oleh Najmi lewat Supabase Dashboard (Authentication > Users > Add user, centang "Auto Confirm User").
 
 ## Insiden git (selesai dibereskan)
 
@@ -70,12 +82,18 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 
 ## Belum selesai / perlu tindakan Najmi
 
-- `git push origin main`. Sengaja ditahan sampai akhir sesuai keputusan Najmi. Total 23 commit lokal menunggu: insiden git, Fase 3, Fase 4, polish sidebar/warna, dokumentasi progres, theme.css wiring, login simplification, Team page, redesign Supabase, fix bug CSS, fix dropdown, halaman Simulasi, halaman Simulasi disembunyikan, DataTable diganti tabel riwayat sensor, dokumentasi DataTable, fix crash Realtime channel, dokumentasi fix Realtime, hover/select sidebar dan dropdown, dokumentasi hover/select, fix label dropdown + radius + Combobox language switcher.
-- Deploy ke Vercel, belum dilakukan.
+- **Buat user admin di Supabase Dashboard secara manual** (Claude tidak bisa menjangkau proyek Supabase dari lingkungan kerja manapun sesi ini — lihat bagian Fase 5 login di atas). Email + password sudah disampaikan Claude ke Najmi lewat chat.
+- Deploy ke Vercel — sengaja disimpan untuk PALING TERAKHIR sesuai instruksi Najmi ("kerjakan aja semuanya demo ke vercel belakangan aja").
+- Kunci endpoint `POST /sensor` (dipanggil ESP32) dengan mekanisme device secret — belum dikerjakan, beda kasus dari `/control/pump` karena bukan sesi browser.
+- Mode Auto/Manual pompa + threshold bisa diatur — belum dikerjakan.
+- Log aktivitas pompa (riwayat nyala/mati, sumber manual/auto) — belum dikerjakan.
+- Dark mode (toggle, `next-themes` sudah terpasang, tinggal di-wiring) — belum dikerjakan.
+- README + `.env.example` — belum dikerjakan.
+- Indikator "data terakhir diterima X detik lalu" — belum dikerjakan.
 - Cek manual tampilan dashboard di HP asli (bagian dari Definisi Selesai Fase 5).
 - Konfirmasi threshold kelembaban tanah begitu ada data kalibrasi sensor asli.
-- Logic auth database beneran untuk halaman login (sengaja ditunda Najmi, "nanti").
 - `@dnd-kit/*` di `package.json` sekarang tidak dipakai lagi (cuma dipakai `DataTable` lama yang sudah dihapus) — belum dihapus dari dependency, sengaja ditunda supaya tidak perlu jalankan install ulang di sesi ini, tunggu keputusan Najmi.
+- `git push origin main` — sengaja ditahan sampai akhir sesuai keputusan Najmi. Total commit lokal terus bertambah sejak insiden git (lihat riwayat di atas), sekarang ditambah: fix tsconfig `apps/api`, login Supabase Auth + kunci endpoint pompa.
 - Kalau ada layanan deploy yang terhubung ke repo, cek pengaturan branch-nya sudah menunjuk ke `main`.
 
 ## Keputusan arsitektur yang sudah disepakati
@@ -84,6 +102,6 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 - Skema single-device, tanpa device_id.
 - Data fetching: TanStack Query.
 - i18n: next-intl, locale di URL, default id.
-- Auth (rencana): database-backed, satu akun admin (username + password), tanpa OAuth pihak ketiga.
+- Auth: Supabase Auth bawaan (password provider), satu akun admin, tanpa OAuth pihak ketiga, tanpa tabel akun custom. Sesi disimpan client-side (localStorage bawaan Supabase JS), tidak ada middleware/cookie server-side.
 
 Catatan: file ini sekarang dijaga otomatis oleh Claude setelah tiap fase selesai, tidak perlu diedit manual oleh Najmi.
