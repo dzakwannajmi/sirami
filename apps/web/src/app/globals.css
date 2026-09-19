@@ -49,42 +49,54 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.3);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.3);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.3);
-  --primary: oklch(0.214 0.009 43.1);
-  --primary-foreground: oklch(0.986 0.002 67.8);
-  --secondary: oklch(0.96 0.002 17.2);
-  --secondary-foreground: oklch(0.214 0.009 43.1);
-  --muted: oklch(0.96 0.002 17.2);
-  --muted-foreground: oklch(0.547 0.021 43.1);
-  --accent: oklch(0.96 0.002 17.2);
-  --accent-foreground: oklch(0.214 0.009 43.1);
+  /* ---------- Anthropic-derived palette (Phase 5, wired from
+     docs/design-system.md / theme.css into the tokens Tailwind
+     actually reads). Base pair "dari sumber": cream background,
+     near-black foreground. Everything else below is "turunan"
+     (derived with color-mix, following the same approach theme.css
+     already used for --surface-hover / --text-secondary), since the
+     2-color source has no separate secondary/muted/accent/card
+     tokens of its own. Cards stay on the cream surface rather than
+     inverting to solid dark blocks (design-system.md Section 2 reads
+     "surface identical to primary", i.e. dark, but that wasn't
+     discussed with Najmi before wiring this in — flagged in
+     project-status.md, easy to flip later if he wants that look). */
+  --background: #faf9f5;
+  --foreground: #141413;
+  --card: color-mix(in srgb, var(--background) 90%, white 10%);
+  --card-foreground: var(--foreground);
+  --popover: color-mix(in srgb, var(--background) 90%, white 10%);
+  --popover-foreground: var(--foreground);
+  --primary: #141413;
+  --primary-foreground: #ffffff;
+  --secondary: color-mix(in srgb, var(--background) 85%, var(--foreground) 15%);
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--background) 92%, var(--foreground) 8%);
+  --muted-foreground: color-mix(in srgb, var(--foreground) 70%, var(--background) 30%);
+  --accent: color-mix(in srgb, var(--background) 85%, var(--foreground) 15%);
+  --accent-foreground: var(--foreground);
   /* Muted alert accent (Phase 5 decision): the only semantic color
      in the palette, reserved for states that need attention (soil
      dry, device offline). Toned down from the shadcn default red
      to fit the otherwise near-monochrome dashboard. */
   --destructive: oklch(0.55 0.15 27);
-  --border: oklch(0.922 0.005 34.3);
-  --input: oklch(0.922 0.005 34.3);
-  --ring: oklch(0.714 0.014 41.2);
-  --chart-1: oklch(0.868 0.007 39.5);
-  --chart-2: oklch(0.547 0.021 43.1);
-  --chart-3: oklch(0.438 0.017 39.3);
-  --chart-4: oklch(0.367 0.016 35.7);
-  --chart-5: oklch(0.268 0.011 36.5);
+  --border: var(--foreground);
+  --input: var(--foreground);
+  --ring: var(--foreground);
+  --chart-1: color-mix(in srgb, var(--foreground) 85%, var(--background) 15%);
+  --chart-2: color-mix(in srgb, var(--foreground) 65%, var(--background) 35%);
+  --chart-3: color-mix(in srgb, var(--foreground) 50%, var(--background) 50%);
+  --chart-4: color-mix(in srgb, var(--foreground) 35%, var(--background) 65%);
+  --chart-5: color-mix(in srgb, var(--foreground) 20%, var(--background) 80%);
   --radius: 0.625rem;
-  --sidebar: oklch(0.986 0.002 67.8);
-  --sidebar-foreground: oklch(0.147 0.004 49.3);
-  --sidebar-primary: oklch(0.214 0.009 43.1);
-  --sidebar-primary-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-accent: oklch(0.96 0.002 17.2);
-  --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
-  --sidebar-border: oklch(0.922 0.005 34.3);
-  --sidebar-ring: oklch(0.714 0.014 41.2);
+  --sidebar: color-mix(in srgb, var(--background) 95%, var(--foreground) 5%);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: color-mix(in srgb, var(--background) 85%, var(--foreground) 15%);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--foreground);
+  --sidebar-ring: var(--foreground);
 }
 
 .dark {

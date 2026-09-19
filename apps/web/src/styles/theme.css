@@ -267,16 +267,28 @@ pre,
    ======================================== */
 
 /*
-   CATATAN PENTING (Fase 5, ditemukan saat polish):
-   File ini TIDAK di-import di manapun dalam kode (dicek dengan grep,
-   tidak ada `import "..."` atau `@import` yang menunjuk ke theme.css).
-   Tampilan yang benar-benar jalan sekarang datang dari
-   apps/web/src/app/globals.css (token oklch bawaan shadcn, BUKAN
-   cream/hitam Anthropic yang didokumentasikan di sini). File ini
-   murni dokumentasi arah desain sampai keputusan diambil: apakah
-   token di globals.css diselaraskan ke nilai di sini, atau file ini
-   dianggap usang dan dokumentasinya diperbarui mengikuti kondisi
-   nyata. Didiskusikan dengan Najmi sebelum diubah lebih lanjut.
+   CATATAN (Fase 5, diselesaikan): file ini sendiri masih TIDAK
+   di-import di kode manapun, dan itu sengaja dibiarkan begitu.
+   Proyek ini pakai Tailwind v4, yang menyalurkan warna lewat
+   `:root` + blok `@theme inline` di apps/web/src/app/globals.css,
+   bukan lewat file CSS terpisah yang di-@import. Jadi nilai warna di
+   sini (background cream #faf9f5, primary/foreground #141413, dst)
+   sudah DISALIN secara manual ke globals.css per keputusan Najmi
+   19 September 2026 ("iya pakai theme.css"). Token turunan (card,
+   secondary, muted, accent, border, sidebar-*) dihitung dari 2 warna
+   dasar itu pakai color-mix(), mengikuti pola yang sudah dipakai
+   file ini sendiri untuk --surface-hover/--text-secondary.
+
+   Satu penyimpangan yang disengaja dari bacaan literal Bagian 2 di
+   bawah: source bilang "surface identik dengan primary" (kartu jadi
+   blok gelap solid #141413 dengan teks putih). Itu belum didiskusikan
+   eksplisit, jadi globals.css sekarang membuat kartu tetap di
+   permukaan cream (varian terang), bukan kartu gelap terbalik. Kalau
+   Najmi mau tampilan kartu gelap yang lebih literal sesuai dokumen
+   ini, tinggal bilang, gampang diubah di globals.css.
+
+   File ini tetap jadi dokumentasi rasional desain (sumber kebenaran
+   untuk PALET dan alasannya), implementasi aktualnya di globals.css.
 */
 
 /*
