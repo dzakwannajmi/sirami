@@ -21,6 +21,20 @@
       "turnOn": "Nyalakan Pompa",
       "turnOff": "Matikan Pompa"
     },
+    "history": {
+      "title": "Riwayat Data Sensor",
+      "description24h": "24 jam terakhir",
+      "description7d": "7 hari terakhir",
+      "description30d": "30 hari terakhir",
+      "range": {
+        "24h": "24 Jam",
+        "7d": "7 Hari",
+        "30d": "30 Hari"
+      },
+      "metricLabel": "Pilih Data",
+      "rangeLabel": "Pilih Rentang",
+      "noData": "Belum ada data pada rentang ini"
+    },
     "loading": "Memuat...",
     "error": "Gagal memuat"
   },

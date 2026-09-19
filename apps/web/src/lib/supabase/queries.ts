@@ -17,6 +17,26 @@ export async function getLatestSensorReading(): Promise<SensorReading | null> {
   return data;
 }
 
+// Fetches sensor_data readings recorded in the last `hours` hours, oldest
+// first, for charting. Capped at 2000 rows as a safety net against an
+// unexpectedly high ESP32 reporting frequency.
+export async function getSensorHistory(hours: number): Promise<SensorReading[]> {
+  const since = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+
+  const { data, error } = await supabase
+    .from("sensor_data")
+    .select("*")
+    .gte("recorded_at", since)
+    .order("recorded_at", { ascending: true })
+    .limit(2000);
+
+  if (error) {
+    throw new Error(`Failed to fetch sensor history: ${error.message}`);
+  }
+
+  return data ?? [];
+}
+
 export async function getDeviceStatus(): Promise<DeviceStatus | null> {
   const { data, error } = await supabase
     .from("device_status")

@@ -21,6 +21,20 @@
       "turnOn": "Turn Pump On",
       "turnOff": "Turn Pump Off"
     },
+    "history": {
+      "title": "Sensor Data History",
+      "description24h": "Last 24 hours",
+      "description7d": "Last 7 days",
+      "description30d": "Last 30 days",
+      "range": {
+        "24h": "24 Hours",
+        "7d": "7 Days",
+        "30d": "30 Days"
+      },
+      "metricLabel": "Select Metric",
+      "rangeLabel": "Select Range",
+      "noData": "No data in this range yet"
+    },
     "loading": "Loading...",
     "error": "Failed to load"
   },
