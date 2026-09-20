@@ -101,7 +101,8 @@
       "description": "Manual vs automatic activations in the recent activity log",
       "count": "Activations",
       "noData": "Not enough pump activity yet"
-    }
+    },
+    "sampleDataNote": "Sample data, not enough real history yet"
   },
   "languageSwitcher": {
     "label": "Language",

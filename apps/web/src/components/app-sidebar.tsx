@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl"
 import { LayoutDashboardIcon, UsersIcon } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
-import { NavSettings } from "@/components/nav-settings"
 import { NavUser } from "@/components/nav-user"
 import { Link } from "@/lib/i18n/navigation"
 import {
@@ -16,7 +15,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarSeparator,
 } from "@/components/ui/sidebar"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -46,8 +44,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={items} />
       </SidebarContent>
       <SidebarFooter>
-        <NavSettings />
-        <SidebarSeparator className="my-1" />
         <NavUser />
       </SidebarFooter>
     </Sidebar>

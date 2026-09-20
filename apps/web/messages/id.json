@@ -101,7 +101,8 @@
       "description": "Perbandingan aktivasi manual vs otomatis dari log aktivitas terbaru",
       "count": "Aktivasi",
       "noData": "Belum cukup aktivitas pompa"
-    }
+    },
+    "sampleDataNote": "Data contoh, riwayat asli belum cukup"
   },
   "languageSwitcher": {
     "label": "Bahasa",

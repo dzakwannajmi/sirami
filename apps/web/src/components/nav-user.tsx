@@ -1,6 +1,7 @@
 "use client"
 
-import { LogOutIcon } from "lucide-react"
+import { useParams } from "next/navigation"
+import { LogOutIcon, MoreVerticalIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -8,6 +9,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -16,7 +21,8 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useSupabaseUser } from "@/hooks/useSupabaseUser"
-import { useRouter } from "@/lib/i18n/navigation"
+import { locales, type Locale } from "@/lib/i18n/config"
+import { usePathname, useRouter } from "@/lib/i18n/navigation"
 import { supabase } from "@/lib/supabase/client"
 
 function initialsFor(email: string | null | undefined): string {
@@ -26,12 +32,21 @@ function initialsFor(email: string | null | undefined): string {
 
 // Real logout, wired to the actual Supabase Auth session via
 // useSupabaseUser -- this app has exactly one admin account, so the
-// dropdown intentionally has just "Log out" and no Account/Billing/
-// Notifications items like the shadcn dashboard-01 block this was
-// modeled on: those settings pages don't exist here.
+// dropdown intentionally has just language + "Log out" and no
+// Account/Billing/Notifications items like the shadcn dashboard-01
+// block this was modeled on: those settings pages don't exist here.
+//
+// Language switching lives here now instead of a separate sidebar
+// row (per Najmi's request), as a plain radio group -- no need for
+// LanguageSwitcher's Combobox popup nested inside this dropdown's own
+// popup, when there are only ever a couple of locales to pick from.
 export function NavUser() {
   const t = useTranslations("nav")
+  const tLang = useTranslations("languageSwitcher")
   const router = useRouter()
+  const pathname = usePathname()
+  const params = useParams()
+  const activeLocale = params.locale as Locale
   const user = useSupabaseUser()
 
   async function handleLogout() {
@@ -52,8 +67,21 @@ export function NavUser() {
               <AvatarFallback>{initialsFor(user?.email)}</AvatarFallback>
             </Avatar>
             <span className="truncate text-sm">{user?.email ?? "..."}</span>
+            <MoreVerticalIcon className="ml-auto size-4 text-muted-foreground" />
           </SidebarMenuButton>
           <DropdownMenuContent align="end" side="top" className="min-w-56">
+            <DropdownMenuLabel>{tLang("label")}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={activeLocale}
+              onValueChange={(value) => router.replace(pathname, { locale: value as Locale })}
+            >
+              {locales.map((locale) => (
+                <DropdownMenuRadioItem key={locale} value={locale}>
+                  {tLang(locale)}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={handleLogout}>
               <LogOutIcon />
               {t("logout")}
