@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
+import { Area, AreaChart, XAxis } from "recharts"
 
 import { useSensorHistory } from "@/hooks/useSensorHistory"
 import { sampleSensorSeries } from "@/lib/chart-sample-data"
@@ -164,7 +164,10 @@ export function ChartAreaInteractive() {
             {t("loading")}
           </div>
         ) : (
-          <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+          <ChartContainer
+            config={chartConfig}
+            className="aspect-auto h-[250px] w-full bg-[image:radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:18px_18px]"
+          >
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="fillValue" x1="0" y1="0" x2="0" y2="1">
@@ -172,7 +175,6 @@ export function ChartAreaInteractive() {
                   <stop offset="95%" stopColor="var(--color-value)" stopOpacity={0.1} />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} />
               <XAxis
                 dataKey="recorded_at"
                 tickLine={false}

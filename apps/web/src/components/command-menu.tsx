@@ -91,9 +91,14 @@ export function CommandMenu() {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Trigger
-        render={<Button variant="ghost" size="icon" aria-label={t("search")} />}
+        render={<Button variant="outline" size="sm" className="gap-2 text-muted-foreground" />}
       >
         <SearchIcon />
+        <span className="hidden sm:inline">{t("searchPlaceholder")}</span>
+        <kbd className="ml-1 hidden items-center gap-0.5 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline-flex">
+          <span>⌘</span>K
+        </kbd>
+        <span className="sr-only">{t("search")}</span>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/20 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm" />
