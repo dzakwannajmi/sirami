@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 20 September 2026 (fix crash dropdown NavUser, search bar dibalikin ke desain semula, chart pakai background dot)
+Terakhir diperbarui: 20 September 2026 (gaya NavUser disamakan ke referensi shadcn dashboard-01 asli: avatar persegi, nama+email dua baris, header profil di dropdown)
 
 ## Fase saat ini
 
@@ -100,6 +100,7 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 
 ## Belum selesai / perlu tindakan Najmi
 
+- **Fix gaya NavUser (`007ad4c`):** Najmi bilang gaya profilnya masih salah dibanding referensi resmi https://ui.shadcn.com/blocks#dashboard-01. Diambil source asli dari registry shadcn (bukan cuma nebak dari screenshot) - avatar sekarang persegi rounded-lg (bukan bulat), trigger dan dropdown sama-sama nampilin nama (diturunkan dari email, app ini gak punya field nama asli) + email dua baris, dan ada header profil di paling atas dropdown sebelum daftar bahasa/logout. Item Account/Billing/Notifications referensi TETAP tidak disalin (sengaja, app ini cuma satu admin tanpa halaman itu). Perlu dites ulang visual sebelum push.
 - **Fix + revisi kecil pasca-testing Najmi (`0d743fc`, `49d17b7`):** Najmi coba jalankan sendiri dan nemu crash "MenuGroupContext is missing" pas klik titik tiga di NavUser (DropdownMenuLabel taruh di luar DropdownMenuRadioGroup, sudah diperbaiki), search bar dibalikin ke tampilan teks+kbd hint semula (posisi tetap di kanan), dan background ChartAreaInteractive diganti pola dot (bukan garis CartesianGrid). Masih perlu dites ulang oleh Najmi sebelum push, terutama pastikan dropdown NavUser tidak crash lagi.
 - **Revisi Fase 7 (belum dites, belum di-push):** toggle bahasa dipindah dari sidebar ke dalam dropdown NavUser (radio group, bareng Log out), theme toggle + search dipindah ke top bar kanan (dikelompokkan dengan notifikasi), dan semua chart (sparkline, donut, grafik riwayat) sekarang hijau (`--brand`) dengan fallback "data contoh" otomatis kalau riwayat asli masih kosong/kurang dari 2 titik. 2 commit baru: `23bb716`, `34943c9`. Cek dropdown NavUser (radio bahasa + logout), posisi ikon top bar, dan tampilan chart hijau + label data contoh sebelum push.
 - **Fase 7 (fitur search/notifikasi/analitik) belum dites visual dan belum di-push.** 4 commit lokal baru: i18n keys, `useSupabaseUser`+`useDeviceAlerts`, restrukturisasi sidebar/top bar (NavUser/NavSettings/CommandMenu/NotificationsMenu), dan sparkline+device analytics card. Coba `npm run dev` dulu, cek command menu (Cmd+K), dropdown NavUser, notifikasi bell, dan chart baru, baru `git push origin main`.
