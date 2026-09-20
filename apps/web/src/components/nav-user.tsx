@@ -70,11 +70,11 @@ export function NavUser() {
             <MoreVerticalIcon className="ml-auto size-4 text-muted-foreground" />
           </SidebarMenuButton>
           <DropdownMenuContent align="end" side="top" className="min-w-56">
-            <DropdownMenuLabel>{tLang("label")}</DropdownMenuLabel>
             <DropdownMenuRadioGroup
               value={activeLocale}
               onValueChange={(value) => router.replace(pathname, { locale: value as Locale })}
             >
+              <DropdownMenuLabel>{tLang("label")}</DropdownMenuLabel>
               {locales.map((locale) => (
                 <DropdownMenuRadioItem key={locale} value={locale}>
                   {tLang(locale)}
