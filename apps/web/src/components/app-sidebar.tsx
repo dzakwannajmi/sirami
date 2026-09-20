@@ -1,7 +1,8 @@
 "use client"
 
+import Image from "next/image"
 import { useTranslations } from "next-intl"
-import { LayoutDashboardIcon, SproutIcon, UsersIcon } from "lucide-react"
+import { LayoutDashboardIcon, UsersIcon } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
 import { Link } from "@/lib/i18n/navigation"
@@ -36,11 +37,23 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="data-[slot=sidebar-menu-button]:p-1.5!"
+              className="h-auto justify-center py-3"
               render={<Link href="/" />}
             >
-              <SproutIcon className="size-5!" />
-              <span className="text-base font-semibold">Sirami</span>
+              <Image
+                src="/sirami/logo-light.svg"
+                alt="Sirami"
+                width={263}
+                height={96}
+                className="h-8 w-auto dark:hidden"
+              />
+              <Image
+                src="/sirami/logo-dark.svg"
+                alt="Sirami"
+                width={263}
+                height={96}
+                className="hidden h-8 w-auto dark:block"
+              />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
