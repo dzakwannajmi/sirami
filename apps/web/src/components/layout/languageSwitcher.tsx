@@ -14,7 +14,11 @@ import {
 import { locales, type Locale } from "@/lib/i18n/config"
 import { usePathname, useRouter } from "@/lib/i18n/navigation"
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({
+  triggerClassName = "w-32",
+}: {
+  triggerClassName?: string
+}) {
   const t = useTranslations("languageSwitcher")
   const pathname = usePathname()
   const router = useRouter()
@@ -29,7 +33,7 @@ export function LanguageSwitcher() {
         if (value) router.replace(pathname, { locale: value })
       }}
     >
-      <ComboboxTrigger aria-label={t("label")} className="w-32">
+      <ComboboxTrigger aria-label={t("label")} className={triggerClassName}>
         <ComboboxValue>{(value: Locale) => t(value)}</ComboboxValue>
       </ComboboxTrigger>
       <ComboboxContent>

@@ -5,30 +5,26 @@ import { useTranslations } from "next-intl"
 import { LayoutDashboardIcon, UsersIcon } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
+import { NavSettings } from "@/components/nav-settings"
+import { NavUser } from "@/components/nav-user"
 import { Link } from "@/lib/i18n/navigation"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarSeparator,
 } from "@/components/ui/sidebar"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const t = useTranslations("nav")
 
   const items = [
-    {
-      title: t("dashboard"),
-      url: "/",
-      icon: <LayoutDashboardIcon />,
-    },
-    {
-      title: t("team"),
-      url: "/team",
-      icon: <UsersIcon />,
-    },
+    { title: t("dashboard"), url: "/", icon: <LayoutDashboardIcon /> },
+    { title: t("team"), url: "/team", icon: <UsersIcon /> },
   ]
 
   return (
@@ -37,23 +33,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="h-auto justify-center px-0 py-3"
+              className="h-auto justify-center px-0 py-3 hover:bg-transparent active:bg-transparent"
               render={<Link href="/" />}
             >
-              <Image
-                src="/sirami/logo-light.svg"
-                alt="Sirami"
-                width={263}
-                height={96}
-                className="h-auto w-36 dark:hidden"
-              />
-              <Image
-                src="/sirami/logo-dark.svg"
-                alt="Sirami"
-                width={263}
-                height={96}
-                className="hidden h-auto w-36 dark:block"
-              />
+              <Image src="/sirami/logo-light.svg" alt="Sirami" width={263} height={96} className="h-auto w-36 dark:hidden" />
+              <Image src="/sirami/logo-dark.svg" alt="Sirami" width={263} height={96} className="hidden h-auto w-36 dark:block" />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -61,6 +45,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain items={items} />
       </SidebarContent>
+      <SidebarFooter>
+        <NavSettings />
+        <SidebarSeparator className="my-1" />
+        <NavUser />
+      </SidebarFooter>
     </Sidebar>
   )
 }
