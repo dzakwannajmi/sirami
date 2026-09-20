@@ -83,6 +83,24 @@
         "manual": "Manual",
         "auto": "Otomatis"
       }
+    },
+    "alerts": {
+      "title": "Peringatan",
+      "empty": "Tidak ada peringatan, semua terlihat normal",
+      "deviceOffline": {
+        "title": "Perangkat Offline",
+        "description": "Belum ada data dari ESP32 dalam {minutes, plural, other {# menit}} terakhir. Cek daya atau koneksi WiFi-nya."
+      },
+      "sensorAnomaly": {
+        "title": "Pembacaan Sensor Mencurigakan",
+        "description": "Pembacaan {metric} terakhir ({value}) di luar rentang normal. Sensornya mungkin salah kabel atau bermasalah."
+      }
+    },
+    "deviceAnalytics": {
+      "title": "Sumber Pemicu Pompa",
+      "description": "Perbandingan aktivasi manual vs otomatis dari log aktivitas terbaru",
+      "count": "Aktivasi",
+      "noData": "Belum cukup aktivitas pompa"
     }
   },
   "languageSwitcher": {
@@ -95,7 +113,14 @@
     "team": "Tim",
     "simulation": "Simulasi",
     "logout": "Keluar",
-    "theme": "Ganti tema"
+    "theme": "Ganti tema",
+    "search": "Cari",
+    "searchPlaceholder": "Cari halaman atau aksi...",
+    "searchNoResults": "Tidak ada hasil.",
+    "searchPages": "Halaman",
+    "searchActions": "Aksi",
+    "settings": "Pengaturan",
+    "notifications": "Notifikasi"
   },
   "login": {
     "title": "Selamat Datang Kembali",

@@ -83,6 +83,24 @@
         "manual": "Manual",
         "auto": "Auto"
       }
+    },
+    "alerts": {
+      "title": "Alerts",
+      "empty": "No alerts, everything looks normal",
+      "deviceOffline": {
+        "title": "Device Offline",
+        "description": "No data received from the ESP32 in {minutes, plural, one {# minute} other {# minutes}}. Check its power or WiFi connection."
+      },
+      "sensorAnomaly": {
+        "title": "Suspicious Sensor Reading",
+        "description": "The latest {metric} reading ({value}) is outside the normal range. The sensor might be miswired or failing."
+      }
+    },
+    "deviceAnalytics": {
+      "title": "Pump Trigger Source",
+      "description": "Manual vs automatic activations in the recent activity log",
+      "count": "Activations",
+      "noData": "Not enough pump activity yet"
     }
   },
   "languageSwitcher": {
@@ -95,7 +113,14 @@
     "team": "Team",
     "simulation": "Simulation",
     "logout": "Log out",
-    "theme": "Toggle theme"
+    "theme": "Toggle theme",
+    "search": "Search",
+    "searchPlaceholder": "Search pages or actions...",
+    "searchNoResults": "No results found.",
+    "searchPages": "Pages",
+    "searchActions": "Actions",
+    "settings": "Settings",
+    "notifications": "Notifications"
   },
   "login": {
     "title": "Welcome Back",
