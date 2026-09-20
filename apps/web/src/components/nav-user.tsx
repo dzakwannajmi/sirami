@@ -19,6 +19,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { useSupabaseUser } from "@/hooks/useSupabaseUser"
 import { locales, type Locale } from "@/lib/i18n/config"
@@ -30,16 +31,26 @@ function initialsFor(email: string | null | undefined): string {
   return email.slice(0, 2).toUpperCase()
 }
 
+// This app has no separate "display name" field (Supabase Auth only
+// gives an email for the single admin account) -- derived from the
+// email's local part instead of fabricating a fake name, so the
+// two-line name/email layout still shows something real.
+function displayNameFor(email: string | null | undefined): string {
+  if (!email) return "Admin"
+  const localPart = email.split("@")[0] ?? "Admin"
+  return localPart.charAt(0).toUpperCase() + localPart.slice(1)
+}
+
 // Real logout, wired to the actual Supabase Auth session via
-// useSupabaseUser -- this app has exactly one admin account, so the
-// dropdown intentionally has just language + "Log out" and no
-// Account/Billing/Notifications items like the shadcn dashboard-01
-// block this was modeled on: those settings pages don't exist here.
-//
-// Language switching lives here now instead of a separate sidebar
-// row (per Najmi's request), as a plain radio group -- no need for
-// LanguageSwitcher's Combobox popup nested inside this dropdown's own
-// popup, when there are only ever a couple of locales to pick from.
+// useSupabaseUser. Modeled directly on shadcn's dashboard-01 NavUser
+// block (https://ui.shadcn.com/blocks#dashboard-01): square avatar
+// (rounded-lg, not circular), two-line name/email in both the trigger
+// row and a repeated profile header at the top of the dropdown, and
+// the dropdown opening to the side on desktop / bottom on mobile.
+// This app has exactly one admin account and no Account/Billing/
+// Notifications pages, so the dropdown's action items are language +
+// "Log out" instead of the reference's Account/Billing/Notifications
+// -- kept honest to what actually exists here, not a blind copy.
 export function NavUser() {
   const t = useTranslations("nav")
   const tLang = useTranslations("languageSwitcher")
@@ -48,11 +59,15 @@ export function NavUser() {
   const params = useParams()
   const activeLocale = params.locale as Locale
   const user = useSupabaseUser()
+  const { isMobile } = useSidebar()
 
   async function handleLogout() {
     await supabase.auth.signOut()
     router.replace("/login")
   }
+
+  const name = displayNameFor(user?.email)
+  const email = user?.email ?? "..."
 
   return (
     <SidebarMenu>
@@ -63,13 +78,33 @@ export function NavUser() {
             className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
             render={<DropdownMenuTrigger />}
           >
-            <Avatar size="sm">
-              <AvatarFallback>{initialsFor(user?.email)}</AvatarFallback>
+            <Avatar className="rounded-lg">
+              <AvatarFallback className="rounded-lg">{initialsFor(user?.email)}</AvatarFallback>
             </Avatar>
-            <span className="truncate text-sm">{user?.email ?? "..."}</span>
+            <div className="grid flex-1 text-left text-sm leading-tight">
+              <span className="truncate font-medium">{name}</span>
+              <span className="truncate text-xs text-muted-foreground">{email}</span>
+            </div>
             <MoreVerticalIcon className="ml-auto size-4 text-muted-foreground" />
           </SidebarMenuButton>
-          <DropdownMenuContent align="end" side="top" className="min-w-56">
+          <DropdownMenuContent
+            className="min-w-56"
+            side={isMobile ? "bottom" : "right"}
+            align="end"
+            sideOffset={4}
+          >
+            <DropdownMenuLabel className="p-0 font-normal">
+              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                <Avatar className="rounded-lg">
+                  <AvatarFallback className="rounded-lg">{initialsFor(user?.email)}</AvatarFallback>
+                </Avatar>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-medium">{name}</span>
+                  <span className="truncate text-xs text-muted-foreground">{email}</span>
+                </div>
+              </div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
             <DropdownMenuRadioGroup
               value={activeLocale}
               onValueChange={(value) => router.replace(pathname, { locale: value as Locale })}
