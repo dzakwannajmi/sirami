@@ -1,10 +1,10 @@
 "use client"
 
 import { useParams } from "next/navigation"
-import { LogOutIcon, MoreVerticalIcon } from "lucide-react"
+import { LanguagesIcon, LogOutIcon, MoreVerticalIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +40,13 @@ function displayNameFor(email: string | null | undefined): string {
   if (!email) return "Admin"
   const localPart = email.split("@")[0] ?? "Admin"
   return localPart.charAt(0).toUpperCase() + localPart.slice(1)
+}
+
+// Flag glyphs are purely decorative markers next to each language
+// option -- not user-facing strings, so no i18n key needed for them.
+const LOCALE_FLAG: Record<Locale, string> = {
+  id: "\u{1F1EE}\u{1F1E9}",
+  en: "\u{1F1EC}\u{1F1E7}",
 }
 
 // Real logout, wired to the actual Supabase Auth session via
@@ -80,6 +87,7 @@ export function NavUser() {
             render={<DropdownMenuTrigger />}
           >
             <Avatar className="rounded-lg">
+              <AvatarImage src="/sirami/logo.svg" alt="Sirami" className="object-contain p-1.5" />
               <AvatarFallback className="rounded-lg">{initialsFor(user?.email)}</AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
@@ -98,6 +106,7 @@ export function NavUser() {
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="rounded-lg">
+                    <AvatarImage src="/sirami/logo.svg" alt="Sirami" className="object-contain p-1.5" />
                     <AvatarFallback className="rounded-lg">{initialsFor(user?.email)}</AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
@@ -112,9 +121,13 @@ export function NavUser() {
               value={activeLocale}
               onValueChange={(value) => router.replace(pathname, { locale: value as Locale })}
             >
-              <DropdownMenuLabel>{tLang("label")}</DropdownMenuLabel>
+              <DropdownMenuLabel className="flex items-center gap-1.5">
+                <LanguagesIcon className="size-3.5" />
+                {tLang("label")}
+              </DropdownMenuLabel>
               {locales.map((locale) => (
                 <DropdownMenuRadioItem key={locale} value={locale}>
+                  <span aria-hidden="true">{LOCALE_FLAG[locale]}</span>
                   {tLang(locale)}
                 </DropdownMenuRadioItem>
               ))}
