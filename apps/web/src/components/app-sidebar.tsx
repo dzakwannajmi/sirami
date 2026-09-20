@@ -37,7 +37,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="h-auto justify-center py-3"
+              className="h-auto justify-center px-0 py-3"
               render={<Link href="/" />}
             >
               <Image
@@ -45,14 +45,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 alt="Sirami"
                 width={263}
                 height={96}
-                className="h-8 w-auto dark:hidden"
+                className="h-auto w-full dark:hidden"
               />
               <Image
                 src="/sirami/logo-dark.svg"
                 alt="Sirami"
                 width={263}
                 height={96}
-                className="hidden h-8 w-auto dark:block"
+                className="hidden h-auto w-full dark:block"
               />
             </SidebarMenuButton>
           </SidebarMenuItem>
