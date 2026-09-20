@@ -1,6 +1,6 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 20 September 2026 (revisi Fase 7: toggle bahasa pindah ke dropdown NavUser, theme+search ke top bar, chart jadi hijau + fallback data contoh)
+Terakhir diperbarui: 20 September 2026 (fix crash dropdown NavUser, search bar dibalikin ke desain semula, chart pakai background dot)
 
 ## Fase saat ini
 
@@ -100,6 +100,7 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 
 ## Belum selesai / perlu tindakan Najmi
 
+- **Fix + revisi kecil pasca-testing Najmi (`0d743fc`, `49d17b7`):** Najmi coba jalankan sendiri dan nemu crash "MenuGroupContext is missing" pas klik titik tiga di NavUser (DropdownMenuLabel taruh di luar DropdownMenuRadioGroup, sudah diperbaiki), search bar dibalikin ke tampilan teks+kbd hint semula (posisi tetap di kanan), dan background ChartAreaInteractive diganti pola dot (bukan garis CartesianGrid). Masih perlu dites ulang oleh Najmi sebelum push, terutama pastikan dropdown NavUser tidak crash lagi.
 - **Revisi Fase 7 (belum dites, belum di-push):** toggle bahasa dipindah dari sidebar ke dalam dropdown NavUser (radio group, bareng Log out), theme toggle + search dipindah ke top bar kanan (dikelompokkan dengan notifikasi), dan semua chart (sparkline, donut, grafik riwayat) sekarang hijau (`--brand`) dengan fallback "data contoh" otomatis kalau riwayat asli masih kosong/kurang dari 2 titik. 2 commit baru: `23bb716`, `34943c9`. Cek dropdown NavUser (radio bahasa + logout), posisi ikon top bar, dan tampilan chart hijau + label data contoh sebelum push.
 - **Fase 7 (fitur search/notifikasi/analitik) belum dites visual dan belum di-push.** 4 commit lokal baru: i18n keys, `useSupabaseUser`+`useDeviceAlerts`, restrukturisasi sidebar/top bar (NavUser/NavSettings/CommandMenu/NotificationsMenu), dan sparkline+device analytics card. Coba `npm run dev` dulu, cek command menu (Cmd+K), dropdown NavUser, notifikasi bell, dan chart baru, baru `git push origin main`.
 - **Jalankan migrasi `0002_pump_mode_and_activity_log.sql`** lewat Supabase SQL Editor (belum dijalankan — Claude tidak bisa menjangkau Supabase dari lingkungan kerja manapun sesi ini). Tanpa ini, mode Auto/Manual, threshold, dan log aktivitas akan error kalau dicoba.
