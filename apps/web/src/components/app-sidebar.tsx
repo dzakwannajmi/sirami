@@ -45,14 +45,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 alt="Sirami"
                 width={263}
                 height={96}
-                className="h-auto w-32 dark:hidden"
+                className="h-auto w-36 dark:hidden"
               />
               <Image
                 src="/sirami/logo-dark.svg"
                 alt="Sirami"
                 width={263}
                 height={96}
-                className="hidden h-auto w-32 dark:block"
+                className="hidden h-auto w-36 dark:block"
               />
             </SidebarMenuButton>
           </SidebarMenuItem>
