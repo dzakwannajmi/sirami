@@ -1,10 +1,10 @@
 # Sirami — Status Proyek
 
-Terakhir diperbarui: 19 September 2026 (fix crash Realtime device_status, ditemukan Najmi lewat npm run dev)
+Terakhir diperbarui: 20 September 2026 (fitur dashboard lanjutan: sparkline chart, command menu, notifikasi real-time, sidebar NavUser)
 
 ## Fase saat ini
 
-Fase 1 (Setup), Fase 2 (Monitoring), Fase 3 (Kontrol), dan Fase 4 (Riwayat) selesai dan terverifikasi jalan di browser Najmi. Fase 5 (Polish) sedang berjalan: tiga keputusan terbuka (warna status, sidebar, theme.css/Team/login) sudah diputuskan Najmi dan sudah diimplementasikan.
+Fase 1-4 selesai dan terverifikasi jalan di browser Najmi. Fase 5 (Polish) dan Fase 6 (Deploy Vercel) sudah dikerjakan. Fase 7 (fitur dashboard lanjutan: sparkline, command menu, notifikasi, sidebar NavUser) baru saja selesai ditulis, BELUM dites Najmi lewat `npm run dev` maupun di-push.
 
 ## Ringkasan kerja
 
@@ -100,6 +100,7 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 
 ## Belum selesai / perlu tindakan Najmi
 
+- **Fase 7 (fitur search/notifikasi/analitik) belum dites visual dan belum di-push.** 4 commit lokal baru: i18n keys, `useSupabaseUser`+`useDeviceAlerts`, restrukturisasi sidebar/top bar (NavUser/NavSettings/CommandMenu/NotificationsMenu), dan sparkline+device analytics card. Coba `npm run dev` dulu, cek command menu (Cmd+K), dropdown NavUser, notifikasi bell, dan chart baru, baru `git push origin main`.
 - **Jalankan migrasi `0002_pump_mode_and_activity_log.sql`** lewat Supabase SQL Editor (belum dijalankan — Claude tidak bisa menjangkau Supabase dari lingkungan kerja manapun sesi ini). Tanpa ini, mode Auto/Manual, threshold, dan log aktivitas akan error kalau dicoba.
 - **Buat user admin di Supabase Dashboard secara manual** (alasan sama seperti di atas). Email + password sudah disampaikan Claude ke Najmi lewat chat.
 - (Opsional) Kalau mau kunci `POST /sensor`: isi `DEVICE_API_KEY` di `apps/api/.env` DAN update sketch ESP32 supaya kirim header `X-Device-Key` yang sama — dua-duanya sekaligus.
@@ -110,6 +111,23 @@ Sengaja TIDAK disentuh: checkbox, dropdown-menu, dan bagian non-judul drawer, ka
 - `npm run dev` untuk `apps/web` DAN `apps/api` belum pernah benar-benar dites jalan bareng-bareng oleh siapa pun sejak semua perubahan sesi ini (Claude cuma bisa `tsc`/`eslint`, bukan menjalankan dev server sungguhan di device bridge karena masalah platform yang dijelaskan di atas) — sangat disarankan Najmi coba jalankan sebelum lanjut ke Vercel.
 - `git push origin main` — sudah dijalankan Najmi sendiri (Claude tidak punya kredensial GitHub di lingkungan kerja manapun sesi ini, jadi tidak bisa push sendiri maupun memverifikasi push itu berhasil secara independen; dipercaya dari konfirmasi langsung Najmi).
 - Kalau ada layanan deploy yang terhubung ke repo, cek pengaturan branch-nya sudah menunjuk ke `main`.
+
+## Fase 7: Fitur dashboard lanjutan (search, notifikasi, analitik)
+
+Enam permintaan sekaligus dari Najmi, dikerjakan berurutan:
+
+1. **Sparkline di sensor cards** (`MiniAreaChart`, dipakai di `SectionCards`) — tren 24 jam terakhir tiap kartu (suhu/kelembaban tanah/kelembaban udara/cahaya), reuse cache `useSensorHistory(24)` yang sama dengan `ChartAreaInteractive`, jadi tidak nambah query baru. Tiap instance generate `id` gradient SVG sendiri lewat `useId()` (di-strip karakter titik dua, sama seperti pola `ChartContainer`) supaya gradient satu kartu tidak "ketiban" gradient kartu lain lewat referensi `url(#id)` yang bentrok.
+2. **Command menu pencarian** (`command-menu.tsx`) — tombol search + shortcut `Cmd+K`/`Ctrl+K` di top bar, buka dialog di tengah layar pakai `@base-ui/react/dialog` langsung (bukan library `cmdk`, karena `device_bash` tidak ada akses network untuk install dan cakupannya emang kecil: cuma loncat ke halaman Dashboard/Team + toggle theme/logout).
+3. **Notifikasi real-time** (`useDeviceAlerts` + `notifications-menu.tsx`) — dua jenis alert diturunkan langsung dari data yang sudah mengalir lewat `useDeviceStatus`/`useSensorData` (tidak ada subscription atau endpoint baru):
+   - **Device offline**: `last_seen_at` sudah lebih dari 10 menit. Ambang 10 menit ini masih tebakan (belum dikonfirmasi Najmi seberapa sering ESP32 sebenarnya kirim data) — `device_status.is_online` sendiri TIDAK bisa dipakai langsung karena tidak pernah ada proses yang men-set-nya balik ke `false` saat device diam (tidak ada cron/background job di arsitektur serverless ini).
+   - **Sensor anomaly**: nilai sensor di luar rentang yang secara fisik masuk akal (misal suhu di luar -10°C s/d 60°C). **Ini heuristik best-effort, BUKAN kode error asli dari firmware ESP32** — firmware itu di luar repo ini dan tidak pernah mengirim status error eksplisit ke backend, jadi "sensor tidak bisa baca" cuma bisa ditebak dari nilai yang tidak masuk akal, tidak pernah benar-benar dikonfirmasi.
+4. **Logout + semua settings pindah ke sidebar** (`nav-settings.tsx`, `nav-user.tsx`, restrukturisasi `app-sidebar.tsx`) — dimodelkan dari referensi blok `dashboard-01` shadcn (`npx shadcn add` tidak bisa dijalankan karena `device_bash` tidak ada akses network, jadi ditulis manual ngikutin pola render-prop Base UI yang sudah dipakai di file lain project ini). `NavUser` pakai email asli dari `useSupabaseUser` (hook baru) dan dropdown-nya SENGAJA cuma ada "Log out" — item Account/Billing/Notifications di referensi shadcn tidak dibuat karena halaman-halaman itu memang tidak ada di app ini (jujur soal scope, bukan asal tiru).
+5. **Top bar disederhanakan** — tulisan "Sirami" dihapus (cuma tersisa di sidebar), theme toggle + `LanguageSwitcher` + tombol logout dipindah ke `NavSettings`/`NavUser` di sidebar, top bar sekarang cuma sidebar trigger + `CommandMenu` + bell notifikasi. Hover/active background pada tombol logo sidebar juga dihapus (`hover:bg-transparent active:bg-transparent`).
+6. **Analisis device status** (`device-analytics-card.tsx`) — donut chart manual vs auto dari `pump_activity.source`, reuse `usePumpActivity()` yang sudah ada. Sirami itu single-device (tidak ada kolom `device_id`), jadi "Device Distribution" ala referensi shadcn dashboard-01 tidak nyambung langsung — analisis yang paling masuk akal dari data yang ada adalah seberapa sering pompa dipicu manual lewat tombol UI vs otomatis dari logic `dry_threshold`.
+
+Verifikasi: `tsc --noEmit` dan `eslint` bersih untuk semua file baru/berubah. `next build` penuh TIDAK bisa dites di `device_bash` (gagal load binary SWC `linux-arm64`, tidak ada akses network ke registry npm untuk unduh — masalah environment lingkungan kerja, bukan bug kode). **Najmi WAJIB coba jalankan `npm run dev` sendiri sebelum push**, khususnya untuk cek dialog command menu, dropdown NavUser, dan chart baru tampil benar secara visual — Claude belum pernah lihat tampilan sungguhan dari fitur-fitur ini.
+
+Ada file `apps/web/public/sirami/logo.svg` yang muncul belum ke-track git di folder yang sama dengan `logo-light.svg`/`logo-dark.svg` — Claude tidak membuat file ini di sesi manapun dan tidak tahu asal-usulnya, jadi sengaja TIDAK disentuh/dimasukkan ke commit manapun. Kalau itu memang mau dipakai, kasih tahu Claude peruntukannya.
 
 ## Keputusan arsitektur yang sudah disepakati
 
