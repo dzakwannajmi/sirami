@@ -4,11 +4,14 @@ import { useTranslations } from "next-intl"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { MiniAreaChart } from "@/components/mini-area-chart"
 import { useDeviceStatus } from "@/hooks/useDeviceStatus"
 import { useRelativeSeconds } from "@/hooks/useRelativeSeconds"
 import { useSensorData } from "@/hooks/useSensorData"
+import { useSensorHistory } from "@/hooks/useSensorHistory"
 import { useTogglePump } from "@/hooks/useTogglePump"
+import type { SensorReading } from "@/types/sensor"
 
 // Fallback while device_status is still loading. Once loaded, the
 // real value (device_status.dry_threshold) drives both this badge and
@@ -18,11 +21,17 @@ import { useTogglePump } from "@/hooks/useTogglePump"
 // sensor's real range is known.
 const DEFAULT_DRY_THRESHOLD = 30
 
+// Sparkline history window. Reuses the same 24h query/cache entry
+// ChartAreaInteractive's default range already populates, so this
+// doesn't add a second query for data that's likely already loaded.
+const SPARKLINE_HOURS = 24
+
 export function SectionCards() {
   const t = useTranslations("dashboard")
   const sensorQuery = useSensorData()
   const deviceQuery = useDeviceStatus()
   const togglePump = useTogglePump()
+  const historyQuery = useSensorHistory(SPARKLINE_HOURS)
 
   const sensorData = sensorQuery.data
   const dryThreshold = deviceQuery.data?.dry_threshold ?? DEFAULT_DRY_THRESHOLD
@@ -30,6 +39,7 @@ export function SectionCards() {
   const isOnline = deviceQuery.data?.is_online ?? false
   const isPumpOn = deviceQuery.data?.pump_on ?? false
   const secondsSinceLastSeen = useRelativeSeconds(deviceQuery.data?.last_seen_at)
+  const history = historyQuery.data ?? []
 
   function formatLastSeen(seconds: number): string {
     if (seconds < 5) return t("deviceStatus.justNow")
@@ -41,29 +51,39 @@ export function SectionCards() {
   const cards = [
     {
       key: "temperature",
+      field: "temperature",
       label: t("sensorCards.temperature.label"),
       value: sensorData?.temperature,
       unit: "°C",
     },
     {
       key: "soilMoisture",
+      field: "soil_moisture",
       label: t("sensorCards.soilMoisture.label"),
       value: sensorData?.soil_moisture,
       unit: "%",
     },
     {
       key: "airHumidity",
+      field: "air_humidity",
       label: t("sensorCards.airHumidity.label"),
       value: sensorData?.air_humidity,
       unit: "%",
     },
     {
       key: "light",
+      field: "light_level",
       label: t("sensorCards.light.label"),
       value: sensorData?.light_level,
       unit: " lux",
     },
-  ] as const
+  ] as const satisfies readonly {
+    key: string
+    field: keyof Omit<SensorReading, "id" | "recorded_at">
+    label: string
+    value: number | undefined
+    unit: string
+  }[]
 
   function formatValue(value: number | undefined, unit: string) {
     if (sensorQuery.isLoading) return t("loading")
@@ -96,16 +116,28 @@ export function SectionCards() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
-        {cards.map((card) => (
-          <Card key={card.key} className="@container/card">
-            <CardHeader>
-              <CardDescription>{card.label}</CardDescription>
-              <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-                {formatValue(card.value, card.unit)}
-              </CardTitle>
-            </CardHeader>
-          </Card>
-        ))}
+        {cards.map((card) => {
+          const sparklineData = history.map((reading) => ({
+            recorded_at: reading.recorded_at,
+            value: reading[card.field],
+          }))
+
+          return (
+            <Card key={card.key} className="@container/card">
+              <CardHeader>
+                <CardDescription>{card.label}</CardDescription>
+                <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+                  {formatValue(card.value, card.unit)}
+                </CardTitle>
+              </CardHeader>
+              {sparklineData.length > 1 && (
+                <CardContent>
+                  <MiniAreaChart data={sparklineData} unit={card.unit} />
+                </CardContent>
+              )}
+            </Card>
+          )
+        })}
 
         <Card className="@container/card">
           <CardHeader>
