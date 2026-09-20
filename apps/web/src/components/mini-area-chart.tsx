@@ -23,13 +23,18 @@ interface MiniAreaChartProps {
 // itself already uses) since plain "url(#id)" references resolve to
 // the FIRST matching id in the document -- without this every card's
 // fill would silently copy whichever card renders its <defs> first.
+//
+// Color is the app's emerald brand accent (--brand), reused here at
+// Najmi's request for a "fresh/light" chart look -- previously this
+// token was scoped to CTA buttons only (see globals.css), now also
+// used for chart series.
 export function MiniAreaChart({ data, unit }: MiniAreaChartProps) {
   const gradientId = `fillMini-${React.useId().replace(/:/g, "")}`
 
   const chartConfig = {
     value: {
       label: unit.trim() || "value",
-      color: "var(--primary)",
+      color: "var(--brand)",
     },
   } satisfies ChartConfig
 

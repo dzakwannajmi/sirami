@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 
 import { useSensorHistory } from "@/hooks/useSensorHistory"
+import { sampleSensorSeries } from "@/lib/chart-sample-data"
 import {
   Card,
   CardAction,
@@ -54,6 +55,20 @@ function optionFor(metric: MetricKey) {
   return METRIC_OPTIONS.find((option) => option.key === metric)!
 }
 
+// Below this many real points, the range/metric combo barely looks
+// like a chart -- fall back to sample data instead of a blank "no
+// data" box, per Najmi's request, always labeled "data contoh" so
+// it's never mistaken for a live reading.
+const MIN_REAL_POINTS = 2
+
+// More sample points for longer ranges so the fallback curve doesn't
+// look sparser than the real chart would at that zoom level.
+function samplePointsFor(hours: number): number {
+  if (hours <= 24) return 12
+  if (hours <= 24 * 7) return 14
+  return 20
+}
+
 export function ChartAreaInteractive() {
   const t = useTranslations("dashboard")
   const [range, setRange] = React.useState<RangeKey>("24h")
@@ -63,15 +78,17 @@ export function ChartAreaInteractive() {
   const { field, unit } = optionFor(metric)
   const historyQuery = useSensorHistory(hours)
 
-  const chartData = (historyQuery.data ?? []).map((reading: SensorReading) => ({
+  const realData = (historyQuery.data ?? []).map((reading: SensorReading) => ({
     recorded_at: reading.recorded_at,
     value: reading[field],
   }))
+  const isSample = !historyQuery.isLoading && realData.length < MIN_REAL_POINTS
+  const chartData = isSample ? sampleSensorSeries(field, hours, samplePointsFor(hours)) : realData
 
   const chartConfig = {
     value: {
       label: t(`sensorCards.${metric}.label`),
-      color: "var(--primary)",
+      color: "var(--brand)",
     },
   } satisfies ChartConfig
 
@@ -86,7 +103,10 @@ export function ChartAreaInteractive() {
     <Card className="@container/card">
       <CardHeader>
         <CardTitle>{t("history.title")}</CardTitle>
-        <CardDescription>{t(`history.description${range}`)}</CardDescription>
+        <CardDescription>
+          {t(`history.description${range}`)}
+          {isSample && ` — ${t("sampleDataNote")}`}
+        </CardDescription>
         <CardAction className="flex flex-wrap items-center gap-2">
           <Select value={metric} onValueChange={(value) => setMetric(value as MetricKey)}>
             <SelectTrigger className="w-40" size="sm" aria-label={t("history.metricLabel")}>
@@ -142,10 +162,6 @@ export function ChartAreaInteractive() {
         {historyQuery.isLoading ? (
           <div className="flex h-[250px] items-center justify-center text-sm text-muted-foreground">
             {t("loading")}
-          </div>
-        ) : chartData.length === 0 ? (
-          <div className="flex h-[250px] items-center justify-center text-sm text-muted-foreground">
-            {t("history.noData")}
           </div>
         ) : (
           <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">

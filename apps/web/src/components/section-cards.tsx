@@ -11,6 +11,7 @@ import { useRelativeSeconds } from "@/hooks/useRelativeSeconds"
 import { useSensorData } from "@/hooks/useSensorData"
 import { useSensorHistory } from "@/hooks/useSensorHistory"
 import { useTogglePump } from "@/hooks/useTogglePump"
+import { sampleSensorSeries } from "@/lib/chart-sample-data"
 import type { SensorReading } from "@/types/sensor"
 
 // Fallback while device_status is still loading. Once loaded, the
@@ -25,6 +26,12 @@ const DEFAULT_DRY_THRESHOLD = 30
 // ChartAreaInteractive's default range already populates, so this
 // doesn't add a second query for data that's likely already loaded.
 const SPARKLINE_HOURS = 24
+
+// Below this many real points, the sparkline shape barely reads as a
+// trend -- fall back to sample data instead of hiding the chart, per
+// Najmi's request, but always with a visible "data contoh" label so
+// it's never mistaken for a live reading.
+const MIN_REAL_POINTS = 2
 
 export function SectionCards() {
   const t = useTranslations("dashboard")
@@ -117,10 +124,14 @@ export function SectionCards() {
 
       <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
         {cards.map((card) => {
-          const sparklineData = history.map((reading) => ({
+          const realData = history.map((reading) => ({
             recorded_at: reading.recorded_at,
             value: reading[card.field],
           }))
+          const isSample = realData.length < MIN_REAL_POINTS
+          const sparklineData = isSample
+            ? sampleSensorSeries(card.field, SPARKLINE_HOURS)
+            : realData
 
           return (
             <Card key={card.key} className="@container/card">
@@ -130,11 +141,14 @@ export function SectionCards() {
                   {formatValue(card.value, card.unit)}
                 </CardTitle>
               </CardHeader>
-              {sparklineData.length > 1 && (
-                <CardContent>
-                  <MiniAreaChart data={sparklineData} unit={card.unit} />
-                </CardContent>
-              )}
+              <CardContent className="flex flex-col gap-1">
+                <MiniAreaChart data={sparklineData} unit={card.unit} />
+                {isSample && (
+                  <span className="text-[10px] text-muted-foreground">
+                    {t("sampleDataNote")}
+                  </span>
+                )}
+              </CardContent>
             </Card>
           )
         })}
