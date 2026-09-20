@@ -43,6 +43,16 @@ app.onError((error, c) => {
   return c.json({ error: "Internal server error" }, 500);
 });
 
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`Sirami API listening on port ${info.port}`);
-});
+// Vercel deploys Hono apps by importing this module's default export
+// and wrapping the app's routes as Vercel Functions (zero-config Hono
+// support) -- it never calls serve() itself, so starting a local
+// listener there would just bind an unused port. Guarded to local
+// dev/self-hosted runs only; Vercel sets VERCEL=1 in its build and
+// runtime environment.
+if (process.env.VERCEL !== "1") {
+  serve({ fetch: app.fetch, port }, (info) => {
+    console.log(`Sirami API listening on port ${info.port}`);
+  });
+}
+
+export default app;
