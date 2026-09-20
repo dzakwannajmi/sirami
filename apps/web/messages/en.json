@@ -104,7 +104,9 @@
     "password": "Password",
     "submit": "Sign In",
     "error": "Invalid username or password.",
-    "submitting": "Signing in..."
+    "submitting": "Signing in...",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "team": {
     "title": "Team",

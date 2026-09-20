@@ -1,10 +1,7 @@
 "use client"
 
-import { SproutIcon } from "lucide-react"
-
 import { LoginForm } from "@/components/login-form"
 import { LanguageSwitcher } from "@/components/layout/languageSwitcher"
-import { Link } from "@/lib/i18n/navigation"
 
 export default function LoginPage() {
   return (
@@ -13,12 +10,6 @@ export default function LoginPage() {
         <LanguageSwitcher />
       </div>
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <Link href="/" className="flex items-center gap-2 self-center font-medium">
-          <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <SproutIcon className="size-4" />
-          </div>
-          Sirami
-        </Link>
         <LoginForm />
       </div>
     </div>

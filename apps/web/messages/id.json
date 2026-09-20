@@ -104,7 +104,9 @@
     "password": "Password",
     "submit": "Masuk",
     "error": "Username atau password salah.",
-    "submitting": "Sedang masuk..."
+    "submitting": "Sedang masuk...",
+    "showPassword": "Tampilkan password",
+    "hidePassword": "Sembunyikan password"
   },
   "team": {
     "title": "Tim",
