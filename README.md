@@ -1,22 +1,23 @@
 # Sirami
 
-Sistem monitoring dan kontrol penyiraman tanaman berbasis IoT.
+An IoT system for monitoring and controlling plant watering. A web dashboard shows live sensor data and controls a misting pump and a pair of LEDs on an ESP microcontroller.
 
-## Struktur
+## Structure
 
-- `apps/web` — dashboard Next.js (frontend)
-- `apps/api` — backend Hono, menerima data sensor dari ESP32 dan melayani `apps/web`
-- `supabase/migrations` — skema database (SQL, dijalankan manual lewat Supabase SQL Editor atau `supabase db push`)
-- `docs/progress/project-status.md` — riwayat progres dan keputusan proyek
-- `CLAUDE.md` — aturan kerja, tech stack, dan batasan proyek
+- `apps/web`: Next.js dashboard (frontend)
+- `apps/api`: Hono backend. It receives sensor data from the device, hands commands back to it, and serves `apps/web`
+- `supabase/migrations`: database schema (SQL, run manually in the Supabase SQL Editor or with `supabase db push`)
+- `docs/design-system.md`: design rationale for the dashboard
+
+Both apps share one Supabase database.
 
 ## Setup
 
-1. Buat project Supabase baru (atau pakai yang sudah ada), lalu jalankan semua file di `supabase/migrations/` secara berurutan (0001, 0002, ...) lewat Supabase SQL Editor.
-2. Salin `apps/web/.env.example` ke `apps/web/.env.local`, isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` dari Project Settings > API.
-3. Salin `apps/api/.env.example` ke `apps/api/.env`, isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` (juga dari Project Settings > API — service_role, JANGAN pernah dipakai di `apps/web`).
-4. Buat akun admin dashboard lewat Supabase Dashboard > Authentication > Users > Add user (centang "Auto Confirm User"). Email diperlakukan sebagai username di form login (lihat `apps/web/src/components/login-form.tsx`).
-5. Install dependency dan jalankan dua server (dua terminal terpisah):
+1. Create a Supabase project (or reuse one), then run every file in `supabase/migrations/` in order (`0001` to `0005`) in the Supabase SQL Editor.
+2. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from Project Settings > API.
+3. Copy `apps/api/.env.example` to `apps/api/.env` and fill in `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (also from Project Settings > API). Use the `service_role` key here and never in `apps/web`.
+4. Create the dashboard admin account in the Supabase Dashboard under Authentication > Users > Add user (tick "Auto Confirm User"). The email works as the username in the login form.
+5. Install dependencies and start both servers in two terminals:
 
 ```
 npm install
@@ -24,16 +25,58 @@ npm run dev --workspace apps/web
 npm run dev --workspace apps/api
 ```
 
-Dashboard jalan di `http://localhost:3000`, API di `http://localhost:3001` (sesuaikan `NEXT_PUBLIC_API_URL` di `apps/web/.env.local` kalau beda).
+The dashboard runs at `http://localhost:3000` and the API at `http://localhost:3001`. Set `NEXT_PUBLIC_API_URL` in `apps/web/.env.local` to the API address (`http://localhost:3001` for local development).
 
-## Kontrol pompa
+## API
 
-`PATCH /control/pump` dan `PATCH /control/mode` di `apps/api` mewajibkan token sesi Supabase Auth (dikirim dashboard otomatis setelah login) — tidak bisa dipanggil tanpa login.
+| Endpoint | Called by | Purpose |
+|---|---|---|
+| `POST /sensor` | Device | Store a sensor reading |
+| `GET /device/command` | Device | Read the pump command (`pump_on`, `mode`, `dry_threshold`) |
+| `GET /device/leds` | Device | Read the LED lab state (switches, brightness, effect) |
+| `PATCH /control/pump` | Dashboard | Switch the pump on or off |
+| `PATCH /control/mode` | Dashboard | Switch the pump between manual and auto, set the dry threshold |
+| `PATCH /control/leds` | Dashboard | Change the LED switches, brightness or effect |
+| `GET /health` | Anyone | Check that the API can reach Supabase |
 
-Endpoint `POST /sensor` (dipanggil ESP32) opsional dikunci lewat `DEVICE_API_KEY` di `apps/api/.env` — kosongkan untuk menerima data tanpa header tambahan (default, kompatibel dengan firmware yang belum diupdate), atau isi dan kirim value yang sama lewat header `X-Device-Key` dari firmware ESP32.
+`/control/*` requires a Supabase Auth session token, which the dashboard sends automatically after login. Those routes cannot be called without logging in.
 
-## Mode pompa
+The device routes (`/sensor`, `/device/*`) can optionally be locked with a shared secret: set `DEVICE_API_KEY` in `apps/api/.env` and send the same value in the `X-Device-Key` header from the firmware. Leave it empty to accept requests without the header (the default).
 
-`device_status.mode` bisa `manual` (tombol nyala/mati di dashboard) atau `auto` (server bandingkan `soil_moisture` terbaru ke `device_status.dry_threshold` tiap `POST /sensor` masuk, nyalakan pompa kalau di bawah ambang). Menekan tombol manual saat mode auto otomatis mengembalikan mode ke manual. Riwayat perubahan tercatat di tabel `pump_activity`, ditampilkan di dashboard.
+A successful poll on `/device/command` or `/device/leds` also counts as a sign of life, so the dashboard shows the device as online even before it sends sensor data.
 
-Lihat `docs/progress/project-status.md` untuk detail arsitektur dan riwayat keputusan lengkap.
+## Pump
+
+The pump runs in one of two modes, stored in `device_status.mode`:
+
+- `manual`: the on/off button on the dashboard decides.
+- `auto`: on every `POST /sensor`, the server compares the latest `soil_moisture` with `device_status.dry_threshold` and switches the pump on when it falls below the threshold.
+
+Pressing the manual button while in auto mode returns the mode to manual. Every pump change is recorded in the `pump_activity` table and shown on the dashboard.
+
+## LED Lab
+
+A separate dashboard page (`/leds`, "LED Lab" in the sidebar) built for a class assignment. It controls two LEDs on the device:
+
+- an on/off switch and a brightness slider (dim to bright) for each LED
+- six light effects: alternate blink, sync blink, breathing fade, swing fade, SOS and candle
+
+The state lives in the single-row `led_control` table. The device polls `GET /device/leds` and applies it. When the device has not polled for about 30 seconds, the page shows it as offline and locks the switches, sliders and effect buttons until it is back.
+
+## Deploy to Vercel
+
+Sirami runs as two Vercel projects from this repository:
+
+| Project | Root Directory |
+|---|---|
+| API | `apps/api` |
+| Web | `apps/web` |
+
+1. Run all migrations in `supabase/migrations/` in the Supabase SQL Editor, then `notify pgrst, 'reload schema';`. Run new migrations before merging code that needs them.
+2. Merge to `main`. Vercel builds both projects.
+3. Environment variables, set in each Vercel project (redeploy after changing them):
+   - API: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `WEB_ORIGIN` (the exact URL of the Web project, no trailing slash, because CORS allows a single origin), and optionally `DEVICE_API_KEY`
+   - Web: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_URL` (the URL of the API project)
+4. Check `https://<api-url>/health`. It should answer `{"status":"ok","supabase":"connected"}`.
+
+For local development, point `NEXT_PUBLIC_API_URL` at `http://localhost:3001`. A local dashboard cannot call the deployed API because of CORS.
