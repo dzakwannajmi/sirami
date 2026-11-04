@@ -112,6 +112,7 @@
   "nav": {
     "dashboard": "Dasbor",
     "team": "Tim",
+    "leds": "Lab LED",
     "simulation": "Simulasi",
     "logout": "Keluar",
     "theme": "Ganti tema",
@@ -144,5 +145,56 @@
     "note": "Simulasi ini ditampilkan lewat Wokwi (pihak ketiga), bukan fitur bawaan Sirami. Kalau tidak muncul, buka langsung lewat tombol di bawah.",
     "openInWokwi": "Buka di Wokwi",
     "playHint": "Klik Play di dalam simulasi untuk menjalankannya, tidak otomatis berjalan."
+  },
+  "leds": {
+    "title": "Lab LED",
+    "description": "Nyalakan atau matikan tiap LED, atau jalankan efek lampu di ESP8266.",
+    "led1": "LED 1",
+    "led2": "LED 2",
+    "on": "Menyala",
+    "off": "Mati",
+    "turnOn": "Nyalakan",
+    "turnOff": "Matikan",
+    "followingEffect": "Mengikuti efek",
+    "updateFailed": "Gagal memperbarui LED",
+    "switches": {
+      "title": "Saklar LED",
+      "description": "Tiap LED punya saklar dan slider kecerahan sendiri. Menyentuh salah satunya menghentikan efek yang sedang berjalan."
+    },
+    "effects": {
+      "title": "Efek Lampu",
+      "description": "ESP8266 menjalankan efek yang dipilih pada kedua LED.",
+      "none": {
+        "label": "Manual",
+        "description": "Tanpa efek. Pakai saklar untuk mengatur tiap LED."
+      },
+      "alternate_blink": {
+        "label": "Kedip bergantian",
+        "description": "LED 1 dan LED 2 menyala bergantian."
+      },
+      "sync_blink": {
+        "label": "Kedip bersamaan",
+        "description": "Kedua LED berkedip bersamaan."
+      },
+      "breathing_fade": {
+        "label": "Fade bernapas",
+        "description": "Kedua LED terang-redup pelan seperti bernapas."
+      },
+      "swing_fade": {
+        "label": "Fade ayunan",
+        "description": "LED 1 makin terang saat LED 2 makin redup, lalu sebaliknya."
+      },
+      "sos": {
+        "label": "SOS",
+        "description": "Sinyal SOS kode Morse, diulang terus."
+      },
+      "candle": {
+        "label": "Lilin",
+        "description": "Kecerahan acak berkelip seperti api lilin."
+      }
+    },
+    "brightness": "Kecerahan",
+    "dim": "Redup",
+    "bright": "Terang"
   }
 }

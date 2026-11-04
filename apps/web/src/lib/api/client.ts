@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 import type { PumpMode } from "@/types/device";
+import type { LedControlPatch } from "@/types/led";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -48,5 +49,22 @@ export async function setPumpMode(mode: PumpMode, dryThreshold?: number): Promis
 
   if (!response.ok) {
     throw new Error(`Failed to update pump mode (HTTP ${response.status})`);
+  }
+}
+
+// /control/leds changes what the physical LEDs do, so like the pump
+// routes it requires the caller's Supabase Auth session.
+export async function setLedControl(patch: LedControlPatch): Promise<void> {
+  const response = await fetch(`${apiUrl}/control/leds`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...(await authHeader()),
+    },
+    body: JSON.stringify(patch),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to update LED control (HTTP ${response.status})`);
   }
 }
