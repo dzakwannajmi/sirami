@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
-import { LayoutDashboardIcon, LogOutIcon, MoonIcon, SearchIcon, SunIcon, UsersIcon } from "lucide-react"
+import { LayoutDashboardIcon, LightbulbIcon, LogOutIcon, MoonIcon, SearchIcon, SunIcon, UsersIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useTranslations } from "next-intl"
 
@@ -53,6 +53,12 @@ export function CommandMenu() {
       label: t("dashboard"),
       icon: <LayoutDashboardIcon />,
       onSelect: () => router.push("/"),
+    },
+    {
+      id: "leds",
+      label: t("leds"),
+      icon: <LightbulbIcon />,
+      onSelect: () => router.push("/leds"),
     },
     {
       id: "team",

@@ -2,6 +2,7 @@ import { supabase } from "./client";
 import type { DeviceStatus } from "@/types/device";
 import type { SensorReading } from "@/types/sensor";
 import type { PumpActivity } from "@/types/pumpActivity";
+import type { LedControl } from "@/types/led";
 
 export async function getLatestSensorReading(): Promise<SensorReading | null> {
   const { data, error } = await supabase
@@ -67,4 +68,20 @@ export async function getPumpActivity(limit: number): Promise<PumpActivity[]> {
   }
 
   return data ?? [];
+}
+
+// The single led_control row (LED lab page): what the dashboard wants
+// the two LEDs on the device to do.
+export async function getLedControl(): Promise<LedControl | null> {
+  const { data, error } = await supabase
+    .from("led_control")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to fetch LED control: ${error.message}`);
+  }
+
+  return data;
 }

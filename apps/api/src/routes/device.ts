@@ -1,0 +1,105 @@
+import { Hono } from "hono";
+import { supabaseAdmin } from "../lib/supabase/client.js";
+import { isDeviceKeyValid } from "../lib/deviceKey.js";
+import type { DeviceStatus } from "../types/device.js";
+import type { LedControl } from "../types/led.js";
+
+export const deviceRoutes = new Hono();
+
+// A polling device is not worth a write on every request: the dashboard
+// subscribes to device_status through Realtime, so each update would
+// also push an event to every open browser. One heartbeat per interval
+// is enough to keep the online badge accurate.
+const HEARTBEAT_INTERVAL_MS = 30_000;
+
+type HeartbeatRow = Pick<DeviceStatus, "is_online" | "last_seen_at">;
+
+type CommandRow = Pick<DeviceStatus, "pump_on" | "mode" | "dry_threshold"> &
+  HeartbeatRow;
+
+function isHeartbeatDue(row: HeartbeatRow): boolean {
+  if (!row.is_online || !row.last_seen_at) {
+    return true;
+  }
+  return Date.now() - new Date(row.last_seen_at).getTime() > HEARTBEAT_INTERVAL_MS;
+}
+
+// A successful poll counts as a sign of life, so the dashboard shows the
+// device as online even before it sends any sensor data.
+async function recordHeartbeatIfDue(row: HeartbeatRow): Promise<void> {
+  if (!isHeartbeatDue(row)) {
+    return;
+  }
+  const { error } = await supabaseAdmin
+    .from("device_status")
+    .update({ is_online: true, last_seen_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (error) {
+    // The command itself was read fine, so the device still gets it.
+    console.error("Failed to record device heartbeat:", error.message);
+  }
+}
+
+// The device polls this to learn what the dashboard wants it to do.
+// The pump button on the dashboard writes device_status.pump_on through
+// PATCH /control/pump; this route hands that value back to the device.
+deviceRoutes.get("/command", async (c) => {
+  if (!isDeviceKeyValid(c.req.header("X-Device-Key"))) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from("device_status")
+    .select("pump_on, mode, dry_threshold, is_online, last_seen_at")
+    .eq("id", 1)
+    .maybeSingle<CommandRow>();
+
+  if (error || !data) {
+    return c.json({ error: "Failed to read device status" }, 500);
+  }
+
+  await recordHeartbeatIfDue(data);
+
+  return c.json({
+    pump_on: data.pump_on,
+    mode: data.mode,
+    dry_threshold: data.dry_threshold,
+  });
+});
+
+// LED lab page: the device polls this for the two LED switches and the
+// brightness sliders and light effect chosen on the dashboard
+// (PATCH /control/leds).
+deviceRoutes.get("/leds", async (c) => {
+  if (!isDeviceKeyValid(c.req.header("X-Device-Key"))) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const [ledResult, statusResult] = await Promise.all([
+    supabaseAdmin
+      .from("led_control")
+      .select("led1_on, led2_on, led1_brightness, led2_brightness, effect")
+      .eq("id", 1)
+      .maybeSingle<
+        Pick<
+          LedControl,
+          "led1_on" | "led2_on" | "led1_brightness" | "led2_brightness" | "effect"
+        >
+      >(),
+    supabaseAdmin
+      .from("device_status")
+      .select("is_online, last_seen_at")
+      .eq("id", 1)
+      .maybeSingle<HeartbeatRow>(),
+  ]);
+
+  if (ledResult.error || !ledResult.data) {
+    return c.json({ error: "Failed to read LED control" }, 500);
+  }
+
+  if (statusResult.data) {
+    await recordHeartbeatIfDue(statusResult.data);
+  }
+
+  return c.json(ledResult.data);
+});

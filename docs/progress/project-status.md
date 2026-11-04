@@ -159,3 +159,29 @@ Rencana deploy: dua project Vercel terpisah dari repo yang sama (root directory 
 - Diverifikasi ulang di dua skenario: (1) install standalone pakai `apps/api/package-lock.json` saja (meniru persis cara Vercel install), (2) install penuh dari root sebagai npm workspace. Dua-duanya `tsc` lolos bersih dengan `tsconfig.json` yang sama (`types: ["node"]` tetap seperti semula). `package-lock.json` di `apps/api` DAN di root sudah diregenerasi ulang supaya konsisten (tidak perlu `npm install` manual dari Najmi untuk perbaikan ini).
 
 **Belum bisa dipastikan 100%** apakah root cause sebenarnya di build Vercel itu memang TypeScript 7's native compiler atau ada faktor lain yang spesifik ke sandbox Vercel — Claude tidak punya akses untuk menjalankan build persis di infrastruktur Vercel. Yang pasti: downgrade ke TypeScript 5.9.3 menghilangkan seluruh kelas bug binary-native-per-platform ini, jadi kalaupun diagnosisnya kurang tepat, perbaikannya tetap valid dan membuat proyek lebih stabil untuk deploy. Kalau build Vercel masih gagal setelah ini dengan error yang SAMA PERSIS, itu tandanya dugaan salah dan perlu digali lagi dari log build yang baru.
+
+## Endpoint GET /device/command (perangkat membaca perintah dari dashboard)
+
+Dikerjakan di branch `feature/device-command`, belum di-commit. Latar belakang: modul praktikum dosen (ESP32 + Firebase) memakai database cloud sebagai perantara, web menulis nilai dan board membacanya. Sirami sudah punya sisi webnya (login Supabase Auth, tombol pompa, Realtime), yang belum ada cuma jalur baca untuk perangkat. Catatan lama "belum ada endpoint GET untuk ESP32 polling command pompa" sekarang terjawab.
+
+- `apps/api/src/routes/device.ts`: `GET /device/command` mengembalikan `{ pump_on, mode, dry_threshold }` dari `device_status`. Dilindungi cek `X-Device-Key` yang sama dengan `POST /sensor` (opsional lewat `DEVICE_API_KEY`).
+- `apps/api/src/lib/deviceKey.ts`: `isDeviceKeyValid` dipindah dari `routes/sensor.ts` karena sekarang dipakai dua route. Perilaku `POST /sensor` tidak berubah (dites: tanpa header tetap 401 saat `DEVICE_API_KEY` diisi).
+- Heartbeat: poll yang sukses meng-update `is_online` dan `last_seen_at`, maksimal sekali per 30 detik, supaya badge online jalan walau perangkat belum kirim data sensor dan Realtime tidak dibanjiri event tiap poll. Konsekuensi: teks "data terakhir diterima" sekarang berarti "terakhir ada kontak dari perangkat", bukan cuma pembacaan sensor.
+- Lolos `tsc --noEmit`. Belum dites dengan perangkat fisik.
+- Firmware contoh ada di repo terpisah (`esp8266-project`, env `sirami_pump`), bukan bagian repo ini.
+
+## Halaman LED Lab (tugas kelas)
+
+Masih di branch `feature/device-command`, belum di-commit. Halaman terpisah dari dashboard utama, dibuat atas permintaan Najmi untuk tugas kelas IoT (modul praktikum ESP32 + Firebase, versi Supabase): tiap LED punya saklar on/off sendiri dan ada beberapa efek lampu yang dijalankan board ESP8266.
+
+- Migrasi `0003_led_control.sql`: tabel singleton `led_control` (`led1_on`, `led2_on`, `effect`) dengan RLS baca-publik, tulis lewat service role, dan masuk publikasi Realtime. Efek: `none` (manual), `alternate_blink`, `sync_blink`, `breathing_fade`, `swing_fade`, `sos`, `candle`. **Belum dijalankan di Supabase**, harus dijalankan manual lewat SQL Editor.
+- `apps/api`: `PATCH /control/leds` (Supabase Auth, sebagian field boleh) dan `GET /device/leds` (perangkat, `X-Device-Key` opsional, ikut heartbeat). Heartbeat dipisah jadi fungsi bersama di `routes/device.ts`.
+- `apps/web`: halaman `/leds` ("LED Lab" di sidebar dan command menu), komponen `LedSwitchesCard` dan `LedEffectsCard`, hook `useLedControl` (Realtime) dan `useSetLedControl` (optimistic), teks Indonesia dan Inggris. Menekan saklar saat efek berjalan menghentikan efek dan hanya menyalakan LED yang ditekan, mirip perilaku klik manual pompa terhadap mode Auto.
+- Lolos `tsc --noEmit` dan `eslint` (api dan web). Dites: route baru menolak request tanpa token dengan 401, dan `GET /device/leds` membalas 500 yang jelas selagi tabel belum ada. Belum dites end-to-end dengan database dan board.
+- Panduan deploy: `docs/deploy-vercel.md`. Firmware: repo terpisah `esp8266-project`, env `sirami_leds`.
+- Tidak menambah dependency baru.
+
+### Slider kecerahan per LED (LED Lab)
+
+Tambahan atas permintaan Najmi: kontrol geser dari redup sampai terang penuh untuk tiap LED. Migrasi `0004_led_brightness.sql` menambah `led1_brightness` dan `led2_brightness` (0-100, default 100) di `led_control`. **Belum dijalankan di Supabase.** `PATCH /control/leds` menerima kedua field itu (integer 0-100), `GET /device/leds` mengembalikannya, dan `LedSwitchesCard` mendapat slider native (`input type=range`, tanpa dependency baru). Saat digeser, nilai dikirim paling sering tiap 150 ms supaya LED mengikuti, plus satu kiriman final saat dilepas. Menggeser slider menyalakan LED itu (0 = mati) dan menghentikan efek yang sedang berjalan. Kecerahan hanya berlaku di mode Manual, efek berjalan di kecerahan penuh. Lolos `tsc --noEmit` dan `eslint`. Belum dites end-to-end.
+

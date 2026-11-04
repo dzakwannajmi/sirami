@@ -112,6 +112,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "team": "Team",
+    "leds": "LED Lab",
     "simulation": "Simulation",
     "logout": "Log out",
     "theme": "Toggle theme",
@@ -144,5 +145,56 @@
     "note": "This simulation is embedded from Wokwi (a third-party service), not a built-in Sirami feature. If it doesn't load, open it directly with the button below.",
     "openInWokwi": "Open in Wokwi",
     "playHint": "Click Play inside the simulation to run it, it doesn't start automatically."
+  },
+  "leds": {
+    "title": "LED Lab",
+    "description": "Switch each LED on or off, or run a light effect on the ESP8266.",
+    "led1": "LED 1",
+    "led2": "LED 2",
+    "on": "On",
+    "off": "Off",
+    "turnOn": "Turn On",
+    "turnOff": "Turn Off",
+    "followingEffect": "Following the effect",
+    "updateFailed": "Could not update the LEDs",
+    "switches": {
+      "title": "LED Switches",
+      "description": "Each LED has its own switch and brightness slider. Touching either one stops any running effect."
+    },
+    "effects": {
+      "title": "Light Effects",
+      "description": "The ESP8266 runs the selected effect on both LEDs.",
+      "none": {
+        "label": "Manual",
+        "description": "No effect. Use the switches to control each LED."
+      },
+      "alternate_blink": {
+        "label": "Alternate blink",
+        "description": "LED 1 and LED 2 light up in turns."
+      },
+      "sync_blink": {
+        "label": "Sync blink",
+        "description": "Both LEDs blink together."
+      },
+      "breathing_fade": {
+        "label": "Breathing fade",
+        "description": "Both LEDs slowly fade in and out, like breathing."
+      },
+      "swing_fade": {
+        "label": "Swing fade",
+        "description": "LED 1 gets brighter while LED 2 gets dimmer, then the reverse."
+      },
+      "sos": {
+        "label": "SOS",
+        "description": "SOS signal in Morse code, repeated."
+      },
+      "candle": {
+        "label": "Candle",
+        "description": "Random flickering brightness, like a candle flame."
+      }
+    },
+    "brightness": "Brightness",
+    "dim": "Dim",
+    "bright": "Bright"
   }
 }
