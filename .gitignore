@@ -4,3 +4,9 @@ node_modules/
 apps/web/.next/
 .next/
 apps/api/dist/
+
+# Internal notes, kept on this machine only (not published)
+CLAUDE.md
+AGENTS.md
+docs/progress/
+docs/deploy-vercel.md
