@@ -19,6 +19,8 @@ export interface LedControl {
   led1_brightness: number;
   led2_brightness: number;
   effect: LedEffect;
+  // Last time the device polled for commands. Null until it first does.
+  last_seen_at: string | null;
   updated_at: string;
 }
 

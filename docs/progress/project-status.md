@@ -185,3 +185,13 @@ Masih di branch `feature/device-command`, belum di-commit. Halaman terpisah dari
 
 Tambahan atas permintaan Najmi: kontrol geser dari redup sampai terang penuh untuk tiap LED. Migrasi `0004_led_brightness.sql` menambah `led1_brightness` dan `led2_brightness` (0-100, default 100) di `led_control`. **Belum dijalankan di Supabase.** `PATCH /control/leds` menerima kedua field itu (integer 0-100), `GET /device/leds` mengembalikannya, dan `LedSwitchesCard` mendapat slider native (`input type=range`, tanpa dependency baru). Saat digeser, nilai dikirim paling sering tiap 150 ms supaya LED mengikuti, plus satu kiriman final saat dilepas. Menggeser slider menyalakan LED itu (0 = mati) dan menghentikan efek yang sedang berjalan. Kecerahan hanya berlaku di mode Manual, efek berjalan di kecerahan penuh. Lolos `tsc --noEmit` dan `eslint`. Belum dites end-to-end.
 
+### Status offline dan kunci kontrol LED Lab
+
+Branch `feature/led-offline-state`, belum di-commit. Atas permintaan Najmi: ESP8266 hanya aktif kalau dapat daya, jadi kalau board mati atau tidak terhubung, halaman LED Lab menandainya offline dan saklar, slider, serta tombol efek tidak bisa dipakai.
+
+- `device_status.is_online` tidak bisa dipakai untuk ini karena tidak pernah kembali ke `false`. Migrasi `0005_led_last_seen.sql` menambah `led_control.last_seen_at`. **Belum dijalankan di Supabase**, harus dijalankan sebelum merge.
+- `GET /device/leds` memperbarui `last_seen_at` paling sering tiap 10 detik (`LED_PRESENCE_INTERVAL_MS`), terpisah dari heartbeat pompa 30 detik karena butuh sinyal yang lebih halus.
+- `apps/web`: hook `useLedDeviceOnline` menganggap perangkat offline kalau `last_seen_at` lebih tua dari 30 detik (tiga kali interval, supaya satu update yang terlewat tidak membuat status berkedip) atau belum pernah ada. Badge online/offline di halaman, saklar, slider, dan tombol efek mengikuti hook ini. Saat offline muncul keterangan, dan kontrol terkunci.
+- Pengunciannya hanya di UI. API `PATCH /control/leds` tetap menerima request, jadi perubahan dari tab lain atau `curl` saat board mati akan diterapkan begitu board hidup lagi.
+- Lolos `tsc --noEmit`, `eslint`, dan `next build`. Belum dites dengan board yang dicabut dayanya.
+

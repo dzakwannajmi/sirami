@@ -195,6 +195,8 @@
     },
     "brightness": "Brightness",
     "dim": "Dim",
-    "bright": "Bright"
+    "bright": "Bright",
+    "deviceOffline": "Offline",
+    "offlineNotice": "The ESP8266 is offline, so the switches, sliders and effects are locked. Power the board and connect it to WiFi."
   }
 }

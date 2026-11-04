@@ -12,6 +12,12 @@ export const deviceRoutes = new Hono();
 // is enough to keep the online badge accurate.
 const HEARTBEAT_INTERVAL_MS = 30_000;
 
+// The LED lab page decides online/offline from led_control.last_seen_at, so
+// it needs a finer signal than the pump heartbeat above. The page treats
+// the device as offline after 30 seconds (see useLedDeviceOnline in
+// apps/web), three times this interval, so one missed write never flips it.
+const LED_PRESENCE_INTERVAL_MS = 10_000;
+
 type HeartbeatRow = Pick<DeviceStatus, "is_online" | "last_seen_at">;
 
 type CommandRow = Pick<DeviceStatus, "pump_on" | "mode" | "dry_threshold"> &
@@ -78,12 +84,19 @@ deviceRoutes.get("/leds", async (c) => {
   const [ledResult, statusResult] = await Promise.all([
     supabaseAdmin
       .from("led_control")
-      .select("led1_on, led2_on, led1_brightness, led2_brightness, effect")
+      .select(
+        "led1_on, led2_on, led1_brightness, led2_brightness, effect, last_seen_at"
+      )
       .eq("id", 1)
       .maybeSingle<
         Pick<
           LedControl,
-          "led1_on" | "led2_on" | "led1_brightness" | "led2_brightness" | "effect"
+          | "led1_on"
+          | "led2_on"
+          | "led1_brightness"
+          | "led2_brightness"
+          | "effect"
+          | "last_seen_at"
         >
       >(),
     supabaseAdmin
@@ -101,5 +114,20 @@ deviceRoutes.get("/leds", async (c) => {
     await recordHeartbeatIfDue(statusResult.data);
   }
 
-  return c.json(ledResult.data);
+  const { last_seen_at: lastSeenAt, ...command } = ledResult.data;
+  const presenceDue =
+    !lastSeenAt ||
+    Date.now() - new Date(lastSeenAt).getTime() > LED_PRESENCE_INTERVAL_MS;
+  if (presenceDue) {
+    const { error: presenceError } = await supabaseAdmin
+      .from("led_control")
+      .update({ last_seen_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (presenceError) {
+      // The command itself was read fine, so the device still gets it.
+      console.error("Failed to record LED presence:", presenceError.message);
+    }
+  }
+
+  return c.json(command);
 });

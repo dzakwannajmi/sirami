@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { useLedControl } from "@/hooks/useLedControl"
+import { useLedDeviceOnline } from "@/hooks/useLedDeviceOnline"
 import { useSetLedControl } from "@/hooks/useSetLedControl"
 import { LED_EFFECTS, type LedEffect } from "@/types/led"
 
@@ -23,9 +24,10 @@ export function LedEffectsCard() {
   const setLed = useSetLedControl()
 
   const current: LedEffect = ledQuery.data?.effect ?? "none"
+  const isOnline = useLedDeviceOnline(ledQuery.data?.last_seen_at)
 
   function selectEffect(effect: LedEffect) {
-    if (effect === current) return
+    if (!isOnline || effect === current) return
     setLed.mutate({ effect }, { onError: () => toast.error(t("updateFailed")) })
   }
 
@@ -42,7 +44,7 @@ export function LedEffectsCard() {
               key={effect}
               size="sm"
               variant={effect === current ? "secondary" : "outline"}
-              disabled={setLed.isPending || ledQuery.isLoading || !ledQuery.data}
+              disabled={setLed.isPending || ledQuery.isLoading || !ledQuery.data || !isOnline}
               onClick={() => selectEffect(effect)}
             >
               {t(`effects.${effect}.label`)}
