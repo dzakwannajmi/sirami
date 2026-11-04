@@ -195,6 +195,8 @@
     },
     "brightness": "Kecerahan",
     "dim": "Redup",
-    "bright": "Terang"
+    "bright": "Terang",
+    "deviceOffline": "Offline",
+    "offlineNotice": "ESP8266 sedang offline, jadi saklar, slider, dan efek dikunci. Nyalakan board dan sambungkan ke WiFi."
   }
 }

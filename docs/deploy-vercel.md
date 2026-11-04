@@ -16,7 +16,10 @@ Kode baru membaca tabel `led_control` beserta kolom kecerahannya. Tanpa migrasi,
 1. Buka Supabase → proyek Sirami → **SQL Editor**.
 2. Tempel isi `supabase/migrations/0003_led_control.sql`, lalu **Run**.
 3. Tempel isi `supabase/migrations/0004_led_brightness.sql`, lalu **Run** (menambah kolom `led1_brightness` dan `led2_brightness`).
-4. Cek di **Table Editor**: tabel `led_control` ada dan berisi satu baris (`id = 1`) dengan kolom kecerahan.
+4. Tempel isi `supabase/migrations/0005_led_last_seen.sql`, lalu **Run** (menambah kolom `last_seen_at` untuk status online/offline LED Lab).
+5. Cek di **Table Editor**: tabel `led_control` ada dan berisi satu baris (`id = 1`) dengan kolom kecerahan dan `last_seen_at`.
+
+**Urutan penting:** jalankan migrasi `0005` **sebelum** merge. Kode API baru membaca kolom `last_seen_at`, jadi tanpa migrasi `GET /device/leds` membalas 500 dan board kehilangan koneksi.
 
 Kalau muncul error `relation ... is already member of publication`, berarti migrasi pernah dijalankan. Aman, abaikan.
 

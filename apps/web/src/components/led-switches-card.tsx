@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { useLedControl } from "@/hooks/useLedControl"
+import { useLedDeviceOnline } from "@/hooks/useLedDeviceOnline"
 import { useSetLedControl } from "@/hooks/useSetLedControl"
 import type { LedControlPatch } from "@/types/led"
 
@@ -38,8 +39,14 @@ export function LedSwitchesCard() {
 
   const led = ledQuery.data
   const effectRunning = led != null && led.effect !== "none"
+  // While the board is off or unreachable, nothing a user sends would be
+  // acted on, so every control stays locked until it polls again.
+  const isOnline = useLedDeviceOnline(led?.last_seen_at)
+  const controlsDisabled = !isOnline || ledQuery.isLoading || !led
 
   function send(patch: LedControlPatch) {
+    // The board can drop out in the middle of a slider drag.
+    if (!isOnline) return
     setLed.mutate(patch, {
       onError: () => toast.error(t("updateFailed"), { id: "led-update-failed" }),
     })
@@ -116,7 +123,7 @@ export function LedSwitchesCard() {
         {leds.map((item) => {
           const shown = drafts[item.number] ?? item.brightness
           const lit = (item.isOn || drafts[item.number] !== undefined) && !effectRunning
-          const litNow = lit && shown > 0
+          const litNow = lit && shown > 0 && isOnline
           return (
             <div
               key={item.number}
@@ -132,7 +139,9 @@ export function LedSwitchesCard() {
                   <div className="flex flex-col">
                     <span className="font-medium">{item.label}</span>
                     <span className="text-muted-foreground text-sm">
-                      {effectRunning
+                      {!isOnline
+                        ? t("deviceOffline")
+                        : effectRunning
                         ? t("followingEffect")
                         : litNow
                           ? `${t("on")} · ${shown}%`
@@ -143,7 +152,7 @@ export function LedSwitchesCard() {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={setLed.isPending || ledQuery.isLoading || !led}
+                  disabled={setLed.isPending || controlsDisabled}
                   onClick={() => handleToggle(item.number, lit, item.brightness)}
                 >
                   {lit && !effectRunning ? t("turnOff") : t("turnOn")}
@@ -159,7 +168,7 @@ export function LedSwitchesCard() {
                   value={shown}
                   aria-label={`${item.label} ${t("brightness")}`}
                   className="accent-primary h-2 w-full cursor-pointer"
-                  disabled={ledQuery.isLoading || !led}
+                  disabled={controlsDisabled}
                   onChange={(event) =>
                     handleSliderChange(item.number, Number(event.target.value))
                   }
