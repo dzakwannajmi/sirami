@@ -113,6 +113,7 @@
     "dashboard": "Dashboard",
     "team": "Team",
     "leds": "LED Lab",
+    "climate": "Climate",
     "simulation": "Simulation",
     "logout": "Log out",
     "theme": "Toggle theme",
@@ -198,5 +199,33 @@
     "bright": "Bright",
     "deviceOffline": "Offline",
     "offlineNotice": "The ESP8266 is offline, so the switches, sliders and effects are locked. Power the board and connect it to WiFi."
+  },
+  "climate": {
+    "title": "Climate",
+    "description": "Temperature and humidity from the DHT sensor. Every reading is saved in Supabase, so the history stays when the device is off.",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "lastReading": "Last reading",
+    "loading": "Loading...",
+    "noData": "No readings saved yet. Power the device and wait about a minute.",
+    "offlineNotice": "The device has not sent data for a while. The values below are the last saved reading.",
+    "chart": {
+      "title": "History",
+      "description": "Saved readings in the selected range",
+      "metricLabel": "Select metric",
+      "rangeLabel": "Select range",
+      "noData": "No readings in this range yet",
+      "range": {
+        "1h": "1 Hour",
+        "6h": "6 Hours",
+        "24h": "24 Hours"
+      }
+    },
+    "table": {
+      "title": "Recent readings",
+      "description": "The 10 newest saved readings",
+      "time": "Time",
+      "empty": "No readings saved yet"
+    }
   }
 }
