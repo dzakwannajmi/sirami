@@ -113,6 +113,7 @@
     "dashboard": "Dasbor",
     "team": "Tim",
     "leds": "Lab LED",
+    "climate": "Iklim",
     "simulation": "Simulasi",
     "logout": "Keluar",
     "theme": "Ganti tema",
@@ -198,5 +199,33 @@
     "bright": "Terang",
     "deviceOffline": "Offline",
     "offlineNotice": "ESP8266 sedang offline, jadi saklar, slider, dan efek dikunci. Nyalakan board dan sambungkan ke WiFi."
+  },
+  "climate": {
+    "title": "Iklim",
+    "description": "Suhu dan kelembapan dari sensor DHT. Setiap bacaan disimpan di Supabase, jadi riwayatnya tetap ada walau perangkat dimatikan.",
+    "temperature": "Suhu",
+    "humidity": "Kelembapan",
+    "lastReading": "Bacaan terakhir",
+    "loading": "Memuat...",
+    "noData": "Belum ada bacaan tersimpan. Nyalakan perangkat dan tunggu sekitar satu menit.",
+    "offlineNotice": "Perangkat sudah lama tidak mengirim data. Nilai di bawah adalah bacaan terakhir yang tersimpan.",
+    "chart": {
+      "title": "Riwayat",
+      "description": "Bacaan tersimpan pada rentang yang dipilih",
+      "metricLabel": "Pilih metrik",
+      "rangeLabel": "Pilih rentang",
+      "noData": "Belum ada bacaan di rentang ini",
+      "range": {
+        "1h": "1 Jam",
+        "6h": "6 Jam",
+        "24h": "24 Jam"
+      }
+    },
+    "table": {
+      "title": "Bacaan terbaru",
+      "description": "10 bacaan tersimpan terbaru",
+      "time": "Waktu",
+      "empty": "Belum ada bacaan tersimpan"
+    }
   }
 }

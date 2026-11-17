@@ -3,6 +3,7 @@ import type { DeviceStatus } from "@/types/device";
 import type { SensorReading } from "@/types/sensor";
 import type { PumpActivity } from "@/types/pumpActivity";
 import type { LedControl } from "@/types/led";
+import type { ClimateReading } from "@/types/climate";
 
 export async function getLatestSensorReading(): Promise<SensorReading | null> {
   const { data, error } = await supabase
@@ -84,4 +85,43 @@ export async function getLedControl(): Promise<LedControl | null> {
   }
 
   return data;
+}
+
+// Newest rows kept per history query. At one reading a minute this covers
+// more than the longest chart range (24 hours = 1440 rows).
+const CLIMATE_HISTORY_LIMIT = 2000;
+
+export async function getLatestClimateReading(): Promise<ClimateReading | null> {
+  const { data, error } = await supabase
+    .from("climate_readings")
+    .select("*")
+    .order("recorded_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to fetch latest climate reading: ${error.message}`);
+  }
+
+  return data;
+}
+
+// Climate readings from the last `hours` hours, oldest first, for charting.
+// Fetched newest-first so the row limit drops the oldest rows, never the
+// latest ones, then reversed.
+export async function getClimateHistory(hours: number): Promise<ClimateReading[]> {
+  const since = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+
+  const { data, error } = await supabase
+    .from("climate_readings")
+    .select("*")
+    .gte("recorded_at", since)
+    .order("recorded_at", { ascending: false })
+    .limit(CLIMATE_HISTORY_LIMIT);
+
+  if (error) {
+    throw new Error(`Failed to fetch climate history: ${error.message}`);
+  }
+
+  return (data ?? []).reverse();
 }

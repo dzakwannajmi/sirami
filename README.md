@@ -13,7 +13,7 @@ Both apps share one Supabase database.
 
 ## Setup
 
-1. Create a Supabase project (or reuse one), then run every file in `supabase/migrations/` in order (`0001` to `0005`) in the Supabase SQL Editor.
+1. Create a Supabase project (or reuse one), then run every file in `supabase/migrations/` in order (`0001` to `0006`) in the Supabase SQL Editor.
 2. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from Project Settings > API.
 3. Copy `apps/api/.env.example` to `apps/api/.env` and fill in `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (also from Project Settings > API). Use the `service_role` key here and never in `apps/web`.
 4. Create the dashboard admin account in the Supabase Dashboard under Authentication > Users > Add user (tick "Auto Confirm User"). The email works as the username in the login form.
@@ -34,6 +34,7 @@ The dashboard runs at `http://localhost:3000` and the API at `http://localhost:3
 | `POST /sensor` | Device | Store a sensor reading |
 | `GET /device/command` | Device | Read the pump command (`pump_on`, `mode`, `dry_threshold`) |
 | `GET /device/leds` | Device | Read the LED lab state (switches, brightness, effect) |
+| `POST /climate` | Device | Save one temperature and humidity reading (`temperature` -40 to 80, `humidity` 0 to 100) |
 | `PATCH /control/pump` | Dashboard | Switch the pump on or off |
 | `PATCH /control/mode` | Dashboard | Switch the pump between manual and auto, set the dry threshold |
 | `PATCH /control/leds` | Dashboard | Change the LED switches, brightness or effect |
@@ -41,7 +42,7 @@ The dashboard runs at `http://localhost:3000` and the API at `http://localhost:3
 
 `/control/*` requires a Supabase Auth session token, which the dashboard sends automatically after login. Those routes cannot be called without logging in.
 
-The device routes (`/sensor`, `/device/*`) can optionally be locked with a shared secret: set `DEVICE_API_KEY` in `apps/api/.env` and send the same value in the `X-Device-Key` header from the firmware. Leave it empty to accept requests without the header (the default).
+The device routes (`/sensor`, `/device/*`, `/climate`) can optionally be locked with a shared secret: set `DEVICE_API_KEY` in `apps/api/.env` and send the same value in the `X-Device-Key` header from the firmware. Leave it empty to accept requests without the header (the default).
 
 A successful poll on `/device/command` or `/device/leds` also counts as a sign of life, so the dashboard shows the device as online even before it sends sensor data.
 
@@ -62,6 +63,14 @@ A separate dashboard page (`/leds`, "LED Lab" in the sidebar) built for a class 
 - six light effects: alternate blink, sync blink, breathing fade, swing fade, SOS and candle
 
 The state lives in the single-row `led_control` table. The device polls `GET /device/leds` and applies it. When the device has not polled for about 30 seconds, the page shows it as offline and locks the switches, sliders and effect buttons until it is back.
+
+## Climate
+
+A dashboard page (`/climate`, "Climate" in the sidebar) for a board with only a DHT temperature and humidity sensor. It shows the current values, a history chart (1, 6 or 24 hours) and the newest saved readings.
+
+The device posts one reading about once a minute to `POST /climate`. Every reading becomes a row in the `climate_readings` table, so the history stays in Supabase while the device is off. The page marks the device offline when the newest reading is older than three minutes, and keeps showing the last saved values.
+
+This uses its own table rather than `sensor_data`, because `sensor_data` needs all four plant sensors in every row.
 
 ## Deploy to Vercel
 
