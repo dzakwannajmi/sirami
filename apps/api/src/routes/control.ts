@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { supabaseAdmin } from "../lib/supabase/client.js";
 import type { PumpMode } from "../types/device.js";
+import { INCUBATOR_FLAGS, type IncubatorPatch } from "../types/incubator.js";
 import { isBrightness, isLedEffect, type LedControlPatch } from "../types/led.js";
 
 export const controlRoutes = new Hono();
@@ -49,6 +50,21 @@ function isValidPumpModeInput(
     return false;
   }
   return dry_threshold === undefined || typeof dry_threshold === "number";
+}
+
+function isValidIncubatorInput(body: unknown): body is IncubatorPatch {
+  if (typeof body !== "object" || body === null) {
+    return false;
+  }
+  const entries = Object.entries(body);
+  return (
+    entries.length > 0 &&
+    entries.every(
+      ([key, value]) =>
+        (INCUBATOR_FLAGS as readonly string[]).includes(key) &&
+        typeof value === "boolean"
+    )
+  );
 }
 
 // Verifies the Supabase Auth session attached to the request. The
@@ -202,4 +218,36 @@ controlRoutes.patch("/leds", async (c) => {
   }
 
   return c.json({ ok: true, led_control: data });
+});
+
+// Incubator page: mode, manual switches, tray servo and hatching phase. Only
+// the fields present in the body are changed.
+controlRoutes.patch("/incubator", async (c) => {
+  const userId = await getAuthenticatedUserId(c.req.header("Authorization"));
+  if (!userId) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+  if (!isValidIncubatorInput(body)) {
+    return c.json(
+      { error: `Body must include booleans among ${INCUBATOR_FLAGS.join(", ")}` },
+      400
+    );
+  }
+
+  const { error } = await supabaseAdmin
+    .from("incubator")
+    .update({ ...body, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (error) {
+    return c.json({ error: "Failed to update incubator" }, 500);
+  }
+
+  return c.json({ ok: true });
 });

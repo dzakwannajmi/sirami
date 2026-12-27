@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { supabaseAdmin } from "../lib/supabase/client.js";
 import { isDeviceKeyValid } from "../lib/deviceKey.js";
 import type { DeviceStatus } from "../types/device.js";
+import { INCUBATOR_FLAGS } from "../types/incubator.js";
 import type { LedControl } from "../types/led.js";
 
 export const deviceRoutes = new Hono();
@@ -130,4 +131,68 @@ deviceRoutes.get("/leds", async (c) => {
   }
 
   return c.json(command);
+});
+
+interface IncubatorReport {
+  temperature: number | null;
+  humidity: number | null;
+  heater_state: boolean;
+  mist_state: boolean;
+  fan_state: boolean;
+}
+
+function isReading(value: unknown): value is number | null {
+  return value === null || (typeof value === "number" && Number.isFinite(value));
+}
+
+function isValidIncubatorReport(body: unknown): body is IncubatorReport {
+  if (typeof body !== "object" || body === null) {
+    return false;
+  }
+  const fields = body as Record<string, unknown>;
+  return (
+    isReading(fields.temperature) &&
+    isReading(fields.humidity) &&
+    typeof fields.heater_state === "boolean" &&
+    typeof fields.mist_state === "boolean" &&
+    typeof fields.fan_state === "boolean"
+  );
+}
+
+// Incubator: one request both reports what the board sees and returns what
+// the dashboard wants, so the board needs a single HTTPS round trip.
+deviceRoutes.post("/incubator", async (c) => {
+  if (!isDeviceKeyValid(c.req.header("X-Device-Key"))) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+  if (!isValidIncubatorReport(body)) {
+    return c.json({ error: "Invalid incubator report" }, 400);
+  }
+
+  const { temperature, humidity, heater_state, mist_state, fan_state } = body;
+  const { data, error } = await supabaseAdmin
+    .from("incubator")
+    .update({
+      temperature,
+      humidity,
+      heater_state,
+      mist_state,
+      fan_state,
+      last_seen_at: new Date().toISOString(),
+    })
+    .eq("id", 1)
+    .select(INCUBATOR_FLAGS.join(", "))
+    .maybeSingle();
+  if (error || !data) {
+    return c.json({ error: "Failed to sync incubator" }, 500);
+  }
+
+  return c.json(data);
 });

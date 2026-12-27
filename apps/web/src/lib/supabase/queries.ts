@@ -2,6 +2,7 @@ import { supabase } from "./client";
 import type { DeviceStatus } from "@/types/device";
 import type { SensorReading } from "@/types/sensor";
 import type { PumpActivity } from "@/types/pumpActivity";
+import type { Incubator } from "@/types/incubator";
 import type { LedControl } from "@/types/led";
 import type { ClimateReading } from "@/types/climate";
 
@@ -124,4 +125,19 @@ export async function getClimateHistory(hours: number): Promise<ClimateReading[]
   }
 
   return (data ?? []).reverse();
+}
+
+// The single incubator row: dashboard commands and the board's last report.
+export async function getIncubator(): Promise<Incubator | null> {
+  const { data, error } = await supabase
+    .from("incubator")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle<Incubator>();
+
+  if (error) {
+    throw new Error(`Failed to fetch incubator: ${error.message}`);
+  }
+
+  return data;
 }

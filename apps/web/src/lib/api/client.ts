@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 import type { PumpMode } from "@/types/device";
+import type { IncubatorPatch } from "@/types/incubator";
 import type { LedControlPatch } from "@/types/led";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -66,5 +67,21 @@ export async function setLedControl(patch: LedControlPatch): Promise<void> {
 
   if (!response.ok) {
     throw new Error(`Failed to update LED control (HTTP ${response.status})`);
+  }
+}
+
+// Switches a physical heater, so it requires the caller's session too.
+export async function setIncubator(patch: IncubatorPatch): Promise<void> {
+  const response = await fetch(`${apiUrl}/control/incubator`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...(await authHeader()),
+    },
+    body: JSON.stringify(patch),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to update incubator (HTTP ${response.status})`);
   }
 }
