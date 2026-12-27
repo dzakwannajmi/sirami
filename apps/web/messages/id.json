@@ -259,6 +259,13 @@
       "toEarly": "Kembali ke fase awal",
       "earlyNote": "Fase awal: mist menyala di bawah 50%.",
       "hatchingNote": "Fase menetas: servo berhenti, mist menyala di bawah 70%."
+    },
+    "demo": {
+      "title": "Mode Demo",
+      "badge": "Simulasi",
+      "description": "Board memakai angka dari slider, bukan sensor. Untuk presentasi.",
+      "start": "Mulai demo",
+      "stop": "Akhiri demo"
     }
   }
 }

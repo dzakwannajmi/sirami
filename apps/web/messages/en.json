@@ -259,6 +259,13 @@
       "toEarly": "Back to early phase",
       "earlyNote": "Early phase: mist turns on below 50%.",
       "hatchingNote": "Hatching phase: the servo stops, mist turns on below 70%."
+    },
+    "demo": {
+      "title": "Demo mode",
+      "badge": "Simulated",
+      "description": "The board uses the slider values instead of its sensor. For presentations.",
+      "start": "Start demo",
+      "stop": "End demo"
     }
   }
 }

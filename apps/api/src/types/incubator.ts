@@ -6,14 +6,27 @@ export const INCUBATOR_FLAGS = [
   "fan_on",
   "servo_on",
   "hatching",
+  "demo",
 ] as const;
+
+// Values the board uses in place of its sensor while demo is on.
+export const DEMO_LIMITS = {
+  demo_temperature: { min: 20, max: 45 },
+  demo_humidity: { min: 20, max: 95 },
+} as const;
+
+export type DemoField = keyof typeof DEMO_LIMITS;
 
 export type IncubatorFlag = (typeof INCUBATOR_FLAGS)[number];
 
 // Body accepted by PATCH /control/incubator: any subset, at least one field.
-export type IncubatorPatch = Partial<Record<IncubatorFlag, boolean>>;
+export type IncubatorPatch = Partial<
+  Record<IncubatorFlag, boolean> & Record<DemoField, number>
+>;
 
-export interface Incubator extends Record<IncubatorFlag, boolean> {
+export interface Incubator
+  extends Record<IncubatorFlag, boolean>,
+    Record<DemoField, number> {
   id: number;
   // Null until the board reports, or while its sensor cannot be read.
   temperature: number | null;
