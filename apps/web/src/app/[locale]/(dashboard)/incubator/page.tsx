@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
+import { IncubatorDemoCard } from "@/components/incubator-demo-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -56,6 +57,11 @@ export default function IncubatorPage() {
           <Badge variant={isOnline ? "outline" : "destructive"}>
             {isOnline ? tDevice("online") : tDevice("offline")}
           </Badge>
+          {data?.demo && (
+            <Badge variant="destructive" className="ml-2">
+              {t("demo.badge")}
+            </Badge>
+          )}
         </div>
         {!query.isLoading && !isOnline && (
           <p className="text-muted-foreground text-sm">{t("offlineNotice")}</p>
@@ -139,6 +145,12 @@ export default function IncubatorPage() {
             ))}
           </CardContent>
         </Card>
+
+        <IncubatorDemoCard
+          data={data}
+          locked={locked}
+          onChange={(patch) => mutation.mutate(patch)}
+        />
 
         <Card>
           <CardHeader>

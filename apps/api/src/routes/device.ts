@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { supabaseAdmin } from "../lib/supabase/client.js";
 import { isDeviceKeyValid } from "../lib/deviceKey.js";
 import type { DeviceStatus } from "../types/device.js";
-import { INCUBATOR_FLAGS } from "../types/incubator.js";
+import { DEMO_LIMITS, INCUBATOR_FLAGS } from "../types/incubator.js";
 import type { LedControl } from "../types/led.js";
 
 export const deviceRoutes = new Hono();
@@ -188,7 +188,7 @@ deviceRoutes.post("/incubator", async (c) => {
       last_seen_at: new Date().toISOString(),
     })
     .eq("id", 1)
-    .select(INCUBATOR_FLAGS.join(", "))
+    .select([...INCUBATOR_FLAGS, ...Object.keys(DEMO_LIMITS)].join(", "))
     .maybeSingle();
   if (error || !data) {
     return c.json({ error: "Failed to sync incubator" }, 500);
