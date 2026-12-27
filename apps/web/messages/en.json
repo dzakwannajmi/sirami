@@ -123,7 +123,8 @@
     "searchPages": "Pages",
     "searchActions": "Actions",
     "settings": "Settings",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "incubator": "Incubator"
   },
   "login": {
     "title": "Welcome Back",
@@ -226,6 +227,38 @@
       "description": "The 10 newest saved readings",
       "time": "Time",
       "empty": "No readings saved yet"
+    }
+  },
+  "incubator": {
+    "title": "Egg Incubator",
+    "description": "Monitor and control the incubator from your phone.",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "heater": "Heater",
+    "mist": "Mist",
+    "fan": "Fan",
+    "on": "On",
+    "off": "Off",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "auto": "Auto",
+    "manual": "Manual",
+    "updateFailed": "Failed to update the incubator",
+    "offlineNotice": "The board is offline, so all controls are locked. Power the board and its WiFi.",
+    "control": {
+      "title": "Control",
+      "autoNote": "The board decides from its sensor.",
+      "manualNote": "You are in control. The heater is still forced off at 39 °C and above."
+    },
+    "tray": {
+      "title": "Egg tray and phase",
+      "description": "The servo turns the tray every 10 seconds.",
+      "start": "Start servo",
+      "stop": "Stop servo",
+      "toHatching": "Switch to hatching phase",
+      "toEarly": "Back to early phase",
+      "earlyNote": "Early phase: mist turns on below 50%.",
+      "hatchingNote": "Hatching phase: the servo stops, mist turns on below 70%."
     }
   }
 }

@@ -123,7 +123,8 @@
     "searchPages": "Halaman",
     "searchActions": "Aksi",
     "settings": "Pengaturan",
-    "notifications": "Notifikasi"
+    "notifications": "Notifikasi",
+    "incubator": "Penetas Telur"
   },
   "login": {
     "title": "Selamat Datang Kembali",
@@ -226,6 +227,38 @@
       "description": "10 bacaan tersimpan terbaru",
       "time": "Waktu",
       "empty": "Belum ada bacaan tersimpan"
+    }
+  },
+  "incubator": {
+    "title": "Penetas Telur",
+    "description": "Pantau dan kendalikan inkubator dari HP.",
+    "temperature": "Suhu",
+    "humidity": "Kelembapan",
+    "heater": "Pemanas",
+    "mist": "Mist",
+    "fan": "Kipas",
+    "on": "Menyala",
+    "off": "Mati",
+    "turnOn": "Nyalakan",
+    "turnOff": "Matikan",
+    "auto": "Otomatis",
+    "manual": "Manual",
+    "updateFailed": "Gagal memperbarui inkubator",
+    "offlineNotice": "Board sedang offline, jadi semua tombol dikunci. Nyalakan board dan WiFi-nya.",
+    "control": {
+      "title": "Kontrol",
+      "autoNote": "Board mengatur sendiri berdasarkan sensor.",
+      "manualNote": "Kamu yang mengatur. Pemanas tetap dipaksa mati di 39 °C ke atas."
+    },
+    "tray": {
+      "title": "Rak telur dan fase",
+      "description": "Servo memutar rak tiap 10 detik.",
+      "start": "Jalankan servo",
+      "stop": "Hentikan servo",
+      "toHatching": "Pindah ke fase menetas",
+      "toEarly": "Kembali ke fase awal",
+      "earlyNote": "Fase awal: mist menyala di bawah 50%.",
+      "hatchingNote": "Fase menetas: servo berhenti, mist menyala di bawah 70%."
     }
   }
 }
