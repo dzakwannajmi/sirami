@@ -1,9 +1,11 @@
 "use client"
 
+import { useState } from "react"
 import { useTranslations } from "next-intl"
 
+import { RowLimitSelect } from "@/components/row-limit-select"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Table,
   TableBody,
@@ -14,14 +16,15 @@ import {
 } from "@/components/ui/table"
 import { usePumpActivity } from "@/hooks/usePumpActivity"
 
-// Plain read-only log of the last 20 pump state changes, deliberately
+// Plain read-only log of the latest pump state changes (10 unless more is picked), deliberately
 // without sorting/pagination like SensorHistoryTable has -- this is a
 // short supplementary list, not a primary data table, so those
 // features would just add UI for no real need (anti-over-engineering
 // guardrail, CLAUDE.md 8).
 export function PumpActivityLog() {
   const t = useTranslations("dashboard")
-  const activityQuery = usePumpActivity()
+  const [limit, setLimit] = useState(10)
+  const activityQuery = usePumpActivity(limit)
   const rows = activityQuery.data ?? []
 
   return (
@@ -29,6 +32,9 @@ export function PumpActivityLog() {
       <CardHeader>
         <CardTitle>{t("activityLog.title")}</CardTitle>
         <CardDescription>{t("history.description24h")}</CardDescription>
+        <CardAction>
+          <RowLimitSelect value={limit} onChange={setLimit} />
+        </CardAction>
       </CardHeader>
       <CardContent>
         <div className="overflow-hidden rounded-lg border">

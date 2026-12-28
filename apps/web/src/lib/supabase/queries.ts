@@ -22,8 +22,8 @@ export async function getLatestSensorReading(): Promise<SensorReading | null> {
 }
 
 // Fetches sensor_data readings recorded in the last `hours` hours, oldest
-// first, for charting. Capped at 2000 rows as a safety net against an
-// unexpectedly high ESP32 reporting frequency.
+// first, for charting. Capped at the newest rows, since a board that reports
+// every few seconds passes the cap within hours.
 export async function getSensorHistory(hours: number): Promise<SensorReading[]> {
   const since = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
@@ -31,14 +31,14 @@ export async function getSensorHistory(hours: number): Promise<SensorReading[]> 
     .from("sensor_data")
     .select("*")
     .gte("recorded_at", since)
-    .order("recorded_at", { ascending: true })
-    .limit(2000);
+    .order("recorded_at", { ascending: false })
+    .limit(1000);
 
   if (error) {
     throw new Error(`Failed to fetch sensor history: ${error.message}`);
   }
 
-  return data ?? [];
+  return (data ?? []).reverse();
 }
 
 export async function getDeviceStatus(): Promise<DeviceStatus | null> {

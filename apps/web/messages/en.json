@@ -62,6 +62,7 @@
     "loading": "Loading...",
     "error": "Failed to load",
     "table": {
+      "rowsPerPage": "Rows shown",
       "title": "Sensor Data Log",
       "columns": {
         "time": "Time"

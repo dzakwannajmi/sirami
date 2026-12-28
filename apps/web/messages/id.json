@@ -62,6 +62,7 @@
     "loading": "Memuat...",
     "error": "Gagal memuat",
     "table": {
+      "rowsPerPage": "Jumlah baris",
       "title": "Log Data Sensor",
       "columns": {
         "time": "Waktu"

@@ -1,13 +1,12 @@
 "use client"
 
 import { useEffect, useId } from "react"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { supabase } from "@/lib/supabase/client"
 import { getPumpActivity } from "@/lib/supabase/queries"
 import type { PumpActivity } from "@/types/pumpActivity"
 
-const PUMP_ACTIVITY_LIMIT = 20
 export const PUMP_ACTIVITY_QUERY_KEY = ["pumpActivity"] as const
 
 // Fetches the latest pump_activity rows through TanStack Query, then
@@ -20,13 +19,15 @@ export const PUMP_ACTIVITY_QUERY_KEY = ["pumpActivity"] as const
 // channel name anyway (see useDeviceStatus's comment) so a second
 // caller later does not repeat the same crash that hook already hit
 // once this session.
-export function usePumpActivity() {
+export function usePumpActivity(limit = 20) {
   const queryClient = useQueryClient()
   const instanceId = useId()
 
   const query = useQuery({
-    queryKey: PUMP_ACTIVITY_QUERY_KEY,
-    queryFn: () => getPumpActivity(PUMP_ACTIVITY_LIMIT),
+    queryKey: [...PUMP_ACTIVITY_QUERY_KEY, limit],
+    queryFn: () => getPumpActivity(limit),
+    // Keep the current rows on screen while a different limit loads.
+    placeholderData: keepPreviousData,
   })
 
   useEffect(() => {
@@ -36,10 +37,10 @@ export function usePumpActivity() {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "pump_activity" },
         (payload) => {
-          queryClient.setQueryData<PumpActivity[]>(PUMP_ACTIVITY_QUERY_KEY, (current) => {
+          queryClient.setQueryData<PumpActivity[]>([...PUMP_ACTIVITY_QUERY_KEY, limit], (current) => {
             const row = payload.new as PumpActivity
             const next = current ? [row, ...current] : [row]
-            return next.slice(0, PUMP_ACTIVITY_LIMIT)
+            return next.slice(0, limit)
           })
         }
       )
@@ -48,7 +49,7 @@ export function usePumpActivity() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [queryClient, instanceId])
+  }, [queryClient, instanceId, limit])
 
   return query
 }
