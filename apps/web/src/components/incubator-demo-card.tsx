@@ -24,6 +24,19 @@ type Props = {
   onChange: (patch: IncubatorPatch) => void
 }
 
+// One press per situation the board reacts to. The values sit clearly on one
+// side of the firmware thresholds: heater below 37 °C, mist below 50 % (70 %
+// while hatching), fan above 80 %.
+const PRESETS = [
+  { key: "normal", temperature: 38, humidity: 65, hatching: false },
+  { key: "cold", temperature: 30, humidity: 65, hatching: false },
+  { key: "dry", temperature: 38, humidity: 40, hatching: false },
+  { key: "humid", temperature: 38, humidity: 90, hatching: false },
+  { key: "coldDry", temperature: 30, humidity: 40, hatching: false },
+  { key: "coldHumid", temperature: 30, humidity: 90, hatching: false },
+  { key: "hatching", temperature: 38, humidity: 60, hatching: true },
+] as const
+
 // Replaces the sensor readings with two sliders so the board's automatic
 // rules can be shown live.
 export function IncubatorDemoCard({ data, locked, onChange }: Props) {
@@ -56,11 +69,43 @@ export function IncubatorDemoCard({ data, locked, onChange }: Props) {
           // Demo shows the automatic rules, so it also leaves manual mode.
           onClick={() =>
             data &&
-            onChange(data.demo ? { demo: false } : { demo: true, manual: false })
+            onChange(data.demo ? { demo: false, hatching: false } : { demo: true, manual: false })
           }
         >
           {data?.demo ? t("demo.stop") : t("demo.start")}
         </Button>
+        <div className="grid grid-cols-2 gap-2">
+          {PRESETS.map((preset) => {
+            const active =
+              !!data?.demo &&
+              data.demo_temperature === preset.temperature &&
+              data.demo_humidity === preset.humidity &&
+              data.hatching === preset.hatching
+            return (
+              <Button
+                key={preset.key}
+                variant={active ? "default" : "outline"}
+                className="h-auto flex-col items-start gap-0 py-2 text-left whitespace-normal"
+                disabled={locked}
+                onClick={() => {
+                  setDrafts({})
+                  onChange({
+                    demo: true,
+                    manual: false,
+                    hatching: preset.hatching,
+                    demo_temperature: preset.temperature,
+                    demo_humidity: preset.humidity,
+                  })
+                }}
+              >
+                <span>{t(`demo.presets.${preset.key}.label`)}</span>
+                <span className="text-xs font-normal opacity-70">
+                  {t(`demo.presets.${preset.key}.result`)}
+                </span>
+              </Button>
+            )
+          })}
+        </div>
         {sliders.map(({ field, label, unit }) => {
           const value = drafts[field] ?? data?.[field] ?? DEMO_LIMITS[field].min
           return (

@@ -266,6 +266,36 @@
       "hatchingNote": "Fase menetas: servo berhenti, mist menyala di bawah 70%."
     },
     "demo": {
+      "presets": {
+        "normal": {
+          "label": "Kondisi ideal",
+          "result": "Semua mati"
+        },
+        "cold": {
+          "label": "Suhu dingin",
+          "result": "Pemanas menyala"
+        },
+        "dry": {
+          "label": "Udara kering",
+          "result": "Mist menyala"
+        },
+        "humid": {
+          "label": "Terlalu lembap",
+          "result": "Kipas menyala"
+        },
+        "coldDry": {
+          "label": "Dingin dan kering",
+          "result": "Pemanas + mist"
+        },
+        "coldHumid": {
+          "label": "Dingin dan lembap",
+          "result": "Pemanas + kipas"
+        },
+        "hatching": {
+          "label": "Fase menetas",
+          "result": "Mist menyala, rak diam"
+        }
+      },
       "title": "Mode Demo",
       "badge": "Simulasi",
       "description": "Board memakai angka dari slider, bukan sensor. Untuk presentasi.",

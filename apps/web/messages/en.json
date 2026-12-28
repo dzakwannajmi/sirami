@@ -266,6 +266,36 @@
       "hatchingNote": "Hatching phase: the servo stops, mist turns on below 70%."
     },
     "demo": {
+      "presets": {
+        "normal": {
+          "label": "Ideal",
+          "result": "Everything off"
+        },
+        "cold": {
+          "label": "Cold",
+          "result": "Heater on"
+        },
+        "dry": {
+          "label": "Dry air",
+          "result": "Mist on"
+        },
+        "humid": {
+          "label": "Too humid",
+          "result": "Fan on"
+        },
+        "coldDry": {
+          "label": "Cold and dry",
+          "result": "Heater + mist"
+        },
+        "coldHumid": {
+          "label": "Cold and humid",
+          "result": "Heater + fan"
+        },
+        "hatching": {
+          "label": "Hatching phase",
+          "result": "Mist on, tray still"
+        }
+      },
       "title": "Demo mode",
       "badge": "Simulated",
       "description": "The board uses the slider values instead of its sensor. For presentations.",
