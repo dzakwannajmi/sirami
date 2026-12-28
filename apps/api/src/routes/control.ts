@@ -1,7 +1,12 @@
 import { Hono } from "hono";
 import { supabaseAdmin } from "../lib/supabase/client.js";
 import type { PumpMode } from "../types/device.js";
-import { DEMO_LIMITS, INCUBATOR_FLAGS, type IncubatorPatch } from "../types/incubator.js";
+import {
+  DEMO_LIMITS,
+  INCUBATOR_FLAGS,
+  SERVO_TESTS,
+  type IncubatorPatch,
+} from "../types/incubator.js";
 import { isBrightness, isLedEffect, type LedControlPatch } from "../types/led.js";
 
 export const controlRoutes = new Hono();
@@ -62,6 +67,9 @@ function isValidIncubatorInput(body: unknown): body is IncubatorPatch {
     entries.every(([key, value]) => {
       if ((INCUBATOR_FLAGS as readonly string[]).includes(key)) {
         return typeof value === "boolean";
+      }
+      if (key === "servo_test") {
+        return (SERVO_TESTS as readonly unknown[]).includes(value);
       }
       if (key !== "demo_temperature" && key !== "demo_humidity") {
         return false;
@@ -242,7 +250,7 @@ controlRoutes.patch("/incubator", async (c) => {
   if (!isValidIncubatorInput(body)) {
     return c.json(
       {
-        error: `Body must include booleans among ${INCUBATOR_FLAGS.join(", ")}, or demo_temperature/demo_humidity in range`,
+        error: `Body must include booleans among ${INCUBATOR_FLAGS.join(", ")}, or demo_temperature/demo_humidity in range, or servo_test`,
       },
       400
     );
@@ -250,7 +258,11 @@ controlRoutes.patch("/incubator", async (c) => {
 
   const { error } = await supabaseAdmin
     .from("incubator")
-    .update({ ...body, updated_at: new Date().toISOString() })
+    .update({
+      ...body,
+      ...(body.servo_test && { servo_test_id: Date.now() }),
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", 1);
   if (error) {
     return c.json({ error: "Failed to update incubator" }, 500);

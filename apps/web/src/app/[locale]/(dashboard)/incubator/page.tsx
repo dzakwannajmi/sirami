@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import { IncubatorDemoCard } from "@/components/incubator-demo-card"
+import { IncubatorServoTestCard } from "@/components/incubator-servo-test-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -148,6 +149,11 @@ export default function IncubatorPage() {
 
         <IncubatorDemoCard
           data={data}
+          locked={locked}
+          onChange={(patch) => mutation.mutate(patch)}
+        />
+
+        <IncubatorServoTestCard
           locked={locked}
           onChange={(patch) => mutation.mutate(patch)}
         />

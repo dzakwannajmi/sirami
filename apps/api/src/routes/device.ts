@@ -188,7 +188,14 @@ deviceRoutes.post("/incubator", async (c) => {
       last_seen_at: new Date().toISOString(),
     })
     .eq("id", 1)
-    .select([...INCUBATOR_FLAGS, ...Object.keys(DEMO_LIMITS)].join(", "))
+    .select(
+      [
+        ...INCUBATOR_FLAGS,
+        ...Object.keys(DEMO_LIMITS),
+        "servo_test",
+        "servo_test_id",
+      ].join(", ")
+    )
     .maybeSingle();
   if (error || !data) {
     return c.json({ error: "Failed to sync incubator" }, 500);
