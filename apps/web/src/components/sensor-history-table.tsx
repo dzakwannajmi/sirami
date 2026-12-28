@@ -170,7 +170,7 @@ export function SensorHistoryTable() {
           {sortIcon(column.getIsSorted())}
         </Button>
       ),
-      cell: ({ getValue }) => `${getValue()} lux`,
+      cell: ({ getValue }) => (getValue() === null ? "-" : `${getValue()} lux`),
     }),
   ])
 

@@ -62,7 +62,7 @@ export function useDeviceAlerts(): DeviceAlert[] {
   if (reading) {
     for (const check of SENSOR_RANGE_CHECKS) {
       const value = reading[check.metric]
-      if (value < check.min || value > check.max) {
+      if (value !== null && (value < check.min || value > check.max)) {
         alerts.push({
           id: `sensor-anomaly-${check.metric}`,
           kind: "sensorAnomaly",

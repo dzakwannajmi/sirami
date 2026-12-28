@@ -4,7 +4,7 @@ export interface SensorReading {
   soil_moisture: number;
   temperature: number;
   air_humidity: number;
-  light_level: number;
+  light_level: number | null;
   recorded_at: string;
 }
 
@@ -13,5 +13,5 @@ export interface SensorReadingInput {
   soil_moisture: number;
   temperature: number;
   air_humidity: number;
-  light_level: number;
+  light_level: number | null;
 }
