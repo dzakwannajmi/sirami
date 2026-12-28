@@ -24,6 +24,7 @@ import {
   ChevronsRightIcon,
 } from "lucide-react"
 
+import { RowLimitSelect } from "@/components/row-limit-select"
 import { useSensorHistory } from "@/hooks/useSensorHistory"
 import { Button } from "@/components/ui/button"
 import {
@@ -249,11 +250,15 @@ export function SensorHistoryTable() {
             </TableBody>
           </Table>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm text-muted-foreground">
             {data.length} {t("table.rows")}
           </div>
           <div className="flex items-center gap-2">
+            <RowLimitSelect
+              value={table.state.pagination.pageSize}
+              onChange={(pageSize) => setPagination({ pageIndex: 0, pageSize })}
+            />
             <div className="flex w-fit items-center justify-center text-sm font-medium">
               {t("table.page")} {table.state.pagination.pageIndex + 1} {t("table.of")}{" "}
               {Math.max(table.getPageCount(), 1)}
