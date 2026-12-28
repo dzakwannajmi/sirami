@@ -88,13 +88,13 @@ export function SectionCards() {
     key: string
     field: keyof Omit<SensorReading, "id" | "recorded_at">
     label: string
-    value: number | undefined
+    value: number | null | undefined
     unit: string
   }[]
 
-  function formatValue(value: number | undefined, unit: string) {
+  function formatValue(value: number | null | undefined, unit: string) {
     if (sensorQuery.isLoading) return t("loading")
-    if (sensorQuery.error || value === undefined) return t("error")
+    if (sensorQuery.error || value === undefined || value === null) return t("error")
     return `${value}${unit}`
   }
 
@@ -123,11 +123,14 @@ export function SectionCards() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
-        {cards.map((card) => {
-          const realData = history.map((reading) => ({
-            recorded_at: reading.recorded_at,
-            value: reading[card.field],
-          }))
+        {cards
+          // A board without a light sensor sends no light reading.
+          .filter((card) => !(card.field === "light_level" && card.value === null))
+          .map((card) => {
+          const realData = history.flatMap((reading) => {
+            const value = reading[card.field]
+            return value === null ? [] : [{ recorded_at: reading.recorded_at, value }]
+          })
           const isSample = realData.length < MIN_REAL_POINTS
           const sparklineData = isSample
             ? sampleSensorSeries(card.field, SPARKLINE_HOURS)

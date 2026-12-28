@@ -20,7 +20,7 @@ function isValidSensorReadingInput(body: unknown): body is SensorReadingInput {
     typeof soil_moisture === "number" &&
     typeof temperature === "number" &&
     typeof air_humidity === "number" &&
-    typeof light_level === "number"
+    (light_level === undefined || light_level === null || typeof light_level === "number")
   );
 }
 
@@ -77,13 +77,19 @@ sensorRoutes.post("/", async (c) => {
     return c.json(
       {
         error:
-          "Body must include numeric soil_moisture, temperature, air_humidity, light_level",
+          "Body must include numeric soil_moisture, temperature, air_humidity, and optional light_level",
       },
       400
     );
   }
 
-  const { error: insertError } = await supabaseAdmin.from("sensor_data").insert(body);
+  const { soil_moisture, temperature, air_humidity, light_level } = body;
+  const { error: insertError } = await supabaseAdmin.from("sensor_data").insert({
+    soil_moisture,
+    temperature,
+    air_humidity,
+    light_level: light_level ?? null,
+  });
 
   if (insertError) {
     return c.json({ error: "Failed to store sensor reading" }, 500);
@@ -98,7 +104,11 @@ sensorRoutes.post("/", async (c) => {
     return c.json({ error: "Reading stored, but failed to update device status" }, 500);
   }
 
-  await applyAutoPumpDecision(body.soil_moisture);
+  // A board that runs its own valve rules reports the result through
+  // POST /device/valve, so the threshold decision here must not override it.
+  if (!("self_controlled" in body && body.self_controlled === true)) {
+    await applyAutoPumpDecision(soil_moisture);
+  }
 
   return c.json({ ok: true }, 201);
 });

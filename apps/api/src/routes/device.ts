@@ -203,3 +203,49 @@ deviceRoutes.post("/incubator", async (c) => {
 
   return c.json(data);
 });
+
+// Smart Garden: the board reports its drip valve. In auto mode the board's own
+// rules decide, so pump_on mirrors the valve. "forced" means the board closed it
+// for safety (open too long, or a sensor fault), which also ends a manual run.
+deviceRoutes.post("/valve", async (c) => {
+  if (!isDeviceKeyValid(c.req.header("X-Device-Key"))) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+  const { open, forced } = (body ?? {}) as Record<string, unknown>;
+  if (typeof open !== "boolean" || typeof forced !== "boolean") {
+    return c.json({ error: "Body must include boolean open and forced" }, 400);
+  }
+
+  const { data: status, error } = await supabaseAdmin
+    .from("device_status")
+    .select("mode, pump_on")
+    .eq("id", 1)
+    .maybeSingle<Pick<DeviceStatus, "mode" | "pump_on">>();
+  if (error || !status) {
+    return c.json({ error: "Failed to read device status" }, 500);
+  }
+
+  // In manual mode the dashboard owns pump_on, unless the board forced it shut.
+  const pumpOn = forced ? false : open;
+  if ((status.mode === "manual" && !forced) || pumpOn === status.pump_on) {
+    return c.json({ ok: true });
+  }
+
+  const { error: updateError } = await supabaseAdmin
+    .from("device_status")
+    .update({ pump_on: pumpOn, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (updateError) {
+    return c.json({ error: "Failed to update pump status" }, 500);
+  }
+  await supabaseAdmin.from("pump_activity").insert({ pump_on: pumpOn, source: "auto" });
+
+  return c.json({ ok: true });
+});
