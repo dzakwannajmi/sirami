@@ -257,7 +257,9 @@
     },
     "tray": {
       "title": "Rak telur dan fase",
-      "description": "Servo memutar rak tiap 10 detik.",
+      "description": "Servo memutar rak sesuai jadwal yang dipilih. Hitung mundur tampil di LCD.",
+      "every10s": "Tiap 10 detik (demo)",
+      "every6h": "Tiap 6 jam",
       "start": "Jalankan servo",
       "stop": "Hentikan servo",
       "toHatching": "Pindah ke fase menetas",

@@ -164,6 +164,18 @@ export default function IncubatorPage() {
             <CardDescription>{t("tray.description")}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-2">
+              {[false, true].map((turn6h) => (
+                <Button
+                  key={String(turn6h)}
+                  variant={data?.turn_6h === turn6h ? "default" : "outline"}
+                  disabled={locked}
+                  onClick={() => mutation.mutate({ turn_6h: turn6h })}
+                >
+                  {turn6h ? t("tray.every6h") : t("tray.every10s")}
+                </Button>
+              ))}
+            </div>
             <Button
               variant="outline"
               disabled={locked || data?.hatching}

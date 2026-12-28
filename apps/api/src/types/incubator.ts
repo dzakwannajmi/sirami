@@ -7,6 +7,7 @@ export const INCUBATOR_FLAGS = [
   "servo_on",
   "hatching",
   "demo",
+  "turn_6h",
 ] as const;
 
 // Values the board uses in place of its sensor while demo is on.
