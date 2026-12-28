@@ -257,7 +257,9 @@
     },
     "tray": {
       "title": "Egg tray and phase",
-      "description": "The servo turns the tray every 10 seconds.",
+      "description": "The servo turns the tray on the chosen schedule. The LCD shows the countdown.",
+      "every10s": "Every 10 s (demo)",
+      "every6h": "Every 6 hours",
       "start": "Start servo",
       "stop": "Stop servo",
       "toHatching": "Switch to hatching phase",
