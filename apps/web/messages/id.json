@@ -250,6 +250,11 @@
       "autoNote": "Board mengatur sendiri berdasarkan sensor.",
       "manualNote": "Kamu yang mengatur. Pemanas tetap dipaksa mati di 39 °C ke atas."
     },
+    "servoTest": {
+      "title": "Tes Servo",
+      "description": "Gerakan sekali jalan, mulai dari 0°. 240° dan 360° adalah total gerakan bolak-balik karena servo mentok di 180°.",
+      "full": "Putaran menyeluruh"
+    },
     "tray": {
       "title": "Rak telur dan fase",
       "description": "Servo memutar rak tiap 10 detik.",

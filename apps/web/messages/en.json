@@ -250,6 +250,11 @@
       "autoNote": "The board decides from its sensor.",
       "manualNote": "You are in control. The heater is still forced off at 39 °C and above."
     },
+    "servoTest": {
+      "title": "Servo test",
+      "description": "One-time movement starting at 0°. 240° and 360° are total travel there and back, because the servo stops at 180°.",
+      "full": "Full sweep"
+    },
     "tray": {
       "title": "Egg tray and phase",
       "description": "The servo turns the tray every 10 seconds.",

@@ -17,17 +17,26 @@ export const DEMO_LIMITS = {
 
 export type DemoField = keyof typeof DEMO_LIMITS;
 
+// One-shot servo tests the board can run.
+export const SERVO_TESTS = ["90", "180", "240", "360", "full"] as const;
+
+export type ServoTest = (typeof SERVO_TESTS)[number];
+
 export type IncubatorFlag = (typeof INCUBATOR_FLAGS)[number];
 
 // Body accepted by PATCH /control/incubator: any subset, at least one field.
 export type IncubatorPatch = Partial<
-  Record<IncubatorFlag, boolean> & Record<DemoField, number>
+  Record<IncubatorFlag, boolean> &
+    Record<DemoField, number> & { servo_test: ServoTest }
 >;
 
 export interface Incubator
   extends Record<IncubatorFlag, boolean>,
     Record<DemoField, number> {
   id: number;
+  servo_test: ServoTest | null;
+  // Changes on every test request, so the same test can run again.
+  servo_test_id: number;
   // Null until the board reports, or while its sensor cannot be read.
   temperature: number | null;
   humidity: number | null;
