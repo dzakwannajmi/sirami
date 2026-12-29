@@ -21,13 +21,12 @@ interface SensorSampleProfile {
 // enough to look like a believable reading while the label makes
 // clear it is not one.
 export const SENSOR_SAMPLE_PROFILES: Record<
-  "temperature" | "soil_moisture" | "air_humidity" | "light_level",
+  "temperature" | "soil_moisture" | "air_humidity",
   SensorSampleProfile
 > = {
   temperature: { baseline: 28, amplitude: 2.5 },
   soil_moisture: { baseline: 45, amplitude: 15 },
   air_humidity: { baseline: 65, amplitude: 10 },
-  light_level: { baseline: 320, amplitude: 180 },
 }
 
 export function sampleSensorSeries(

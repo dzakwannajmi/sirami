@@ -77,16 +77,9 @@ export function SectionCards() {
       value: sensorData?.air_humidity,
       unit: "%",
     },
-    {
-      key: "light",
-      field: "light_level",
-      label: t("sensorCards.light.label"),
-      value: sensorData?.light_level,
-      unit: " lux",
-    },
   ] as const satisfies readonly {
     key: string
-    field: keyof Omit<SensorReading, "id" | "recorded_at">
+    field: keyof Omit<SensorReading, "id" | "recorded_at" | "light_level">
     label: string
     value: number | null | undefined
     unit: string
@@ -123,10 +116,7 @@ export function SectionCards() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
-        {cards
-          // A board without a light sensor sends no light reading.
-          .filter((card) => !(card.field === "light_level" && card.value === null))
-          .map((card) => {
+        {cards.map((card) => {
           const realData = history.flatMap((reading) => {
             const value = reading[card.field]
             return value === null ? [] : [{ recorded_at: reading.recorded_at, value }]

@@ -9,9 +9,6 @@
       },
       "airHumidity": {
         "label": "Kelembaban Udara"
-      },
-      "light": {
-        "label": "Cahaya"
       }
     },
     "status": {

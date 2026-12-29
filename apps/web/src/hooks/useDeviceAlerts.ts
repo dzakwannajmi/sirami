@@ -18,14 +18,13 @@ const OFFLINE_THRESHOLD_SECONDS = 10 * 60
 // "sensor can't read" can only be inferred from an implausible value,
 // never confirmed.
 const SENSOR_RANGE_CHECKS: {
-  metric: "temperature" | "soil_moisture" | "air_humidity" | "light_level"
+  metric: "temperature" | "soil_moisture" | "air_humidity"
   min: number
   max: number
 }[] = [
   { metric: "temperature", min: -10, max: 60 },
   { metric: "soil_moisture", min: 0, max: 100 },
   { metric: "air_humidity", min: 0, max: 100 },
-  { metric: "light_level", min: 0, max: 100000 },
 ]
 
 export type DeviceAlert =

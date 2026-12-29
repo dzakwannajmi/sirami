@@ -159,20 +159,6 @@ export function SensorHistoryTable() {
       ),
       cell: ({ getValue }) => `${getValue()}%`,
     }),
-    columnHelper.accessor("light_level", {
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="-ml-3 h-8"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          {t("sensorCards.light.label")}
-          {sortIcon(column.getIsSorted())}
-        </Button>
-      ),
-      cell: ({ getValue }) => (getValue() === null ? "-" : `${getValue()} lux`),
-    }),
   ])
 
   const table = useTable({
