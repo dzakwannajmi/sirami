@@ -1,19 +1,27 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/sirami/logo-dark.svg">
+    <img src="apps/web/public/sirami/logo-light.svg" alt="Sirami" width="260">
+  </picture>
+</p>
+
 # Sirami
 
-An IoT system for monitoring and controlling plant watering. A web dashboard shows live sensor data and controls a drip irrigation pump and a pair of LEDs on an ESP microcontroller.
+An IoT system for monitoring and controlling plant watering. A web dashboard shows live sensor data and controls a drip irrigation pump driven by an ESP8266.
 
 ## Structure
 
 - `apps/web`: Next.js dashboard (frontend)
 - `apps/api`: Hono backend. It receives sensor data from the device, hands commands back to it, and serves `apps/web`
 - `supabase/migrations`: database schema (SQL, run manually in the Supabase SQL Editor or with `supabase db push`)
-- `docs/design-system.md`: design rationale for the dashboard
 
 Both apps share one Supabase database.
 
+The ESP8266 firmware is in its own repository: [sirami-esp](https://github.com/dzakwannajmi/sirami-esp).
+
 ## Setup
 
-1. Create a Supabase project (or reuse one), then run every file in `supabase/migrations/` in order (`0001` to `0006`) in the Supabase SQL Editor.
+1. Create a Supabase project (or reuse one), then run `supabase/migrations/0001_init_schema.sql` in the Supabase SQL Editor.
 2. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from Project Settings > API.
 3. Copy `apps/api/.env.example` to `apps/api/.env` and fill in `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (also from Project Settings > API). Use the `service_role` key here and never in `apps/web`.
 4. Create the dashboard admin account in the Supabase Dashboard under Authentication > Users > Add user (tick "Auto Confirm User"). The email works as the username in the login form.
@@ -33,18 +41,16 @@ The dashboard runs at `http://localhost:3000` and the API at `http://localhost:3
 |---|---|---|
 | `POST /sensor` | Device | Store a sensor reading |
 | `GET /device/command` | Device | Read the pump command (`pump_on`, `mode`, `dry_threshold`) |
-| `GET /device/leds` | Device | Read the LED lab state (switches, brightness, effect) |
-| `POST /climate` | Device | Save one temperature and humidity reading (`temperature` -40 to 80, `humidity` 0 to 100) |
+| `POST /device/valve` | Device | Report a pump change the board made itself |
 | `PATCH /control/pump` | Dashboard | Switch the pump on or off |
 | `PATCH /control/mode` | Dashboard | Switch the pump between manual and auto, set the dry threshold |
-| `PATCH /control/leds` | Dashboard | Change the LED switches, brightness or effect |
 | `GET /health` | Anyone | Check that the API can reach Supabase |
 
 `/control/*` requires a Supabase Auth session token, which the dashboard sends automatically after login. Those routes cannot be called without logging in.
 
-The device routes (`/sensor`, `/device/*`, `/climate`) can optionally be locked with a shared secret: set `DEVICE_API_KEY` in `apps/api/.env` and send the same value in the `X-Device-Key` header from the firmware. Leave it empty to accept requests without the header (the default).
+The device routes (`/sensor`, `/device/*`) can optionally be locked with a shared secret: set `DEVICE_API_KEY` in `apps/api/.env` and send the same value in the `X-Device-Key` header from the firmware. Leave it empty to accept requests without the header (the default).
 
-A successful poll on `/device/command` or `/device/leds` also counts as a sign of life, so the dashboard shows the device as online even before it sends sensor data.
+A successful poll on `/device/command` also counts as a sign of life, so the dashboard shows the device as online even before it sends sensor data.
 
 ## Pump
 
@@ -55,22 +61,77 @@ The pump runs in one of two modes, stored in `device_status.mode`:
 
 Pressing the manual button while in auto mode returns the mode to manual. Every pump change is recorded in the `pump_activity` table and shown on the dashboard.
 
-## LED Lab
+## Wiring
 
-A separate dashboard page (`/leds`, "LED Lab" in the sidebar) built for a class assignment. It controls two LEDs on the device:
+![Smart Garden wiring diagram](docs/wiring.png)
 
-- an on/off switch and a brightness slider (dim to bright) for each LED
-- six light effects: alternate blink, sync blink, breathing fade, swing fade, SOS and candle
+[Open the interactive diagram in Cirkit Designer](https://app.cirkitdesigner.com/project/320756cb-9b47-42ff-bfd8-114e25ccd04e)
 
-The state lives in the single-row `led_control` table. The device polls `GET /device/leds` and applies it. When the device has not polled for about 30 seconds, the page shows it as offline and locks the switches, sliders and effect buttons until it is back.
+| Part | Connection |
+|---|---|
+| DHT11 | VCC to 3V, DATA to D5, GND to G |
+| Soil moisture module | AO to A0, VCC to D7, GND to G |
+| 16x2 I2C LCD | SDA to D2, SCL to D1, GND to G, VCC to the relay VCC (DC+) terminal |
+| 2-channel relay | VCC (DC+) to VU, GND (DC-) to G, IN2 to D6, jumper on high trigger |
+| Pump circuit | Battery + to COM2, NO2 to pump +, pump - to battery - (4x AA, not connected to the board) |
 
-## Climate
+## Device workflow
 
-A dashboard page (`/climate`, "Climate" in the sidebar) for a board with only a DHT temperature and humidity sensor. It shows the current values, a history chart (1, 6 or 24 hours) and the newest saved readings.
+The Smart Garden board is a NodeMCU ESP8266 with a soil moisture probe (A0, powered from D7), a DHT11 (D5), a 16x2 I2C LCD (D2, D1) and a relay that switches the drip pump (D6). The pump has its own battery supply.
 
-The device posts one reading about once a minute to `POST /climate`. Every reading becomes a row in the `climate_readings` table, so the history stays in Supabase while the device is off. The page marks the device offline when the newest reading is older than three minutes, and keeps showing the last saved values.
+```mermaid
+flowchart TD
+    A([Power on]) --> B[Start pump off, LCD, WiFi]
+    B --> C[Read soil every 2 s, read DHT11, update LCD]
+    C --> D[Poll GET /device/command every 3 s]
+    D --> E{Server heard from in the last 30 s<br/>and mode is manual?}
+    E -- Yes --> F[Pump follows the dashboard button<br/>no time limit]
+    E -- No --> G{Soil sensor fault?}
+    G -- Yes --> H[Pump off]
+    G -- No --> I{Soil below start threshold?}
+    I -- Yes --> J[Pump on until 60% or 20 s,<br/>then let the water soak for 60 s]
+    I -- No --> K[Keep the current state]
+    F --> L[POST /sensor every 5 s<br/>skipped during a sensor fault]
+    H --> L
+    J --> L
+    K --> L
+    L --> C
+```
 
-This uses its own table rather than `sensor_data`, because `sensor_data` needs all four plant sensors in every row.
+The start threshold is the dashboard's dry threshold, limited to 10-55%. Without a connection the board uses 35%. After a run that hits 20 seconds, automatic watering waits 60 seconds before it can start again.
+
+## Database
+
+The tables have no foreign keys. The dotted lines show which data drives which.
+
+```mermaid
+erDiagram
+    sensor_data {
+        bigint id PK
+        numeric soil_moisture
+        numeric temperature
+        numeric air_humidity
+        numeric light_level "optional, not sent by this board"
+        timestamptz recorded_at
+    }
+    device_status {
+        smallint id PK "always 1"
+        boolean is_online
+        boolean pump_on
+        text mode "manual or auto"
+        numeric dry_threshold
+        timestamptz last_seen_at
+        timestamptz updated_at
+    }
+    pump_activity {
+        bigint id PK
+        boolean pump_on
+        text source "manual or auto"
+        timestamptz changed_at
+    }
+    device_status ||..o{ pump_activity : "pump changes are logged"
+    device_status ||..o{ sensor_data : "same board reports"
+```
 
 ## Deploy to Vercel
 
@@ -81,7 +142,7 @@ Sirami runs as two Vercel projects from this repository:
 | API | `apps/api` |
 | Web | `apps/web` |
 
-1. Run all migrations in `supabase/migrations/` in the Supabase SQL Editor, then `notify pgrst, 'reload schema';`. Run new migrations before merging code that needs them.
+1. On a new project, run `supabase/migrations/0001_init_schema.sql` in the Supabase SQL Editor. Run later migrations before merging code that needs them.
 2. Merge to `main`. Vercel builds both projects.
 3. Environment variables, set in each Vercel project (redeploy after changing them):
    - API: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `WEB_ORIGIN` (the exact URL of the Web project, no trailing slash, because CORS allows a single origin), and optionally `DEVICE_API_KEY`

@@ -1,6 +1,6 @@
 /* ========================================
    SUPABASE-INSPIRED DESIGN SYSTEM (Fase 5 redesign, 19 Sep 2026)
-   Sumber token: docs/design-system.md (interpretasi dari supabase.com)
+   Sumber token: interpretasi dari supabase.com
    Menggantikan sistem Anthropic monokrom sebelumnya secara penuh --
    Najmi minta pindah ke gaya modern seperti supabase.com: kanvas
    putih/abu-abu netral, tinta hitam-pekat, dan SATU warna aksen
@@ -51,8 +51,7 @@
   /* ---------- Typography ---------- */
 
   /* Circular (font asli Supabase) proprietary. Sirami pakai Inter
-     sebagai pengganti open-source terdekat, sesuai catatan di
-     docs/design-system.md. */
+     sebagai pengganti open-source terdekat. */
   --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
@@ -306,7 +305,7 @@ pre,
 */
 
 /*
-   Sumber      : docs/design-system.md (supabase-DESIGN.md)
+   Sumber      : supabase-DESIGN.md
    Palet       : kanvas netral (canvas #ffffff, canvas-soft #fafafa),
                  ink hampir-hitam (#171717), SATU aksen emerald (#3ecf8e)
                  dipakai jarang (tombol CTA saja).

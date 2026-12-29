@@ -2,8 +2,6 @@ import { Hono } from "hono";
 import { supabaseAdmin } from "../lib/supabase/client.js";
 import { isDeviceKeyValid } from "../lib/deviceKey.js";
 import type { DeviceStatus } from "../types/device.js";
-import { DEMO_LIMITS, INCUBATOR_FLAGS } from "../types/incubator.js";
-import type { LedControl } from "../types/led.js";
 
 export const deviceRoutes = new Hono();
 
@@ -11,13 +9,8 @@ export const deviceRoutes = new Hono();
 // subscribes to device_status through Realtime, so each update would
 // also push an event to every open browser. One heartbeat per interval
 // is enough to keep the online badge accurate.
-const HEARTBEAT_INTERVAL_MS = 30_000;
-
-// The LED lab page decides online/offline from led_control.last_seen_at, so
-// it needs a finer signal than the pump heartbeat above. The page treats
-// the device as offline after 30 seconds (see useLedDeviceOnline in
-// apps/web), three times this interval, so one missed write never flips it.
-const LED_PRESENCE_INTERVAL_MS = 10_000;
+// The dashboard treats the board as offline after 30 seconds, three times this.
+const HEARTBEAT_INTERVAL_MS = 10_000;
 
 type HeartbeatRow = Pick<DeviceStatus, "is_online" | "last_seen_at">;
 
@@ -72,136 +65,6 @@ deviceRoutes.get("/command", async (c) => {
     mode: data.mode,
     dry_threshold: data.dry_threshold,
   });
-});
-
-// LED lab page: the device polls this for the two LED switches and the
-// brightness sliders and light effect chosen on the dashboard
-// (PATCH /control/leds).
-deviceRoutes.get("/leds", async (c) => {
-  if (!isDeviceKeyValid(c.req.header("X-Device-Key"))) {
-    return c.json({ error: "Unauthorized" }, 401);
-  }
-
-  const [ledResult, statusResult] = await Promise.all([
-    supabaseAdmin
-      .from("led_control")
-      .select(
-        "led1_on, led2_on, led1_brightness, led2_brightness, effect, last_seen_at"
-      )
-      .eq("id", 1)
-      .maybeSingle<
-        Pick<
-          LedControl,
-          | "led1_on"
-          | "led2_on"
-          | "led1_brightness"
-          | "led2_brightness"
-          | "effect"
-          | "last_seen_at"
-        >
-      >(),
-    supabaseAdmin
-      .from("device_status")
-      .select("is_online, last_seen_at")
-      .eq("id", 1)
-      .maybeSingle<HeartbeatRow>(),
-  ]);
-
-  if (ledResult.error || !ledResult.data) {
-    return c.json({ error: "Failed to read LED control" }, 500);
-  }
-
-  if (statusResult.data) {
-    await recordHeartbeatIfDue(statusResult.data);
-  }
-
-  const { last_seen_at: lastSeenAt, ...command } = ledResult.data;
-  const presenceDue =
-    !lastSeenAt ||
-    Date.now() - new Date(lastSeenAt).getTime() > LED_PRESENCE_INTERVAL_MS;
-  if (presenceDue) {
-    const { error: presenceError } = await supabaseAdmin
-      .from("led_control")
-      .update({ last_seen_at: new Date().toISOString() })
-      .eq("id", 1);
-    if (presenceError) {
-      // The command itself was read fine, so the device still gets it.
-      console.error("Failed to record LED presence:", presenceError.message);
-    }
-  }
-
-  return c.json(command);
-});
-
-interface IncubatorReport {
-  temperature: number | null;
-  humidity: number | null;
-  heater_state: boolean;
-  mist_state: boolean;
-  fan_state: boolean;
-}
-
-function isReading(value: unknown): value is number | null {
-  return value === null || (typeof value === "number" && Number.isFinite(value));
-}
-
-function isValidIncubatorReport(body: unknown): body is IncubatorReport {
-  if (typeof body !== "object" || body === null) {
-    return false;
-  }
-  const fields = body as Record<string, unknown>;
-  return (
-    isReading(fields.temperature) &&
-    isReading(fields.humidity) &&
-    typeof fields.heater_state === "boolean" &&
-    typeof fields.mist_state === "boolean" &&
-    typeof fields.fan_state === "boolean"
-  );
-}
-
-// Incubator: one request both reports what the board sees and returns what
-// the dashboard wants, so the board needs a single HTTPS round trip.
-deviceRoutes.post("/incubator", async (c) => {
-  if (!isDeviceKeyValid(c.req.header("X-Device-Key"))) {
-    return c.json({ error: "Unauthorized" }, 401);
-  }
-
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ error: "Invalid JSON body" }, 400);
-  }
-  if (!isValidIncubatorReport(body)) {
-    return c.json({ error: "Invalid incubator report" }, 400);
-  }
-
-  const { temperature, humidity, heater_state, mist_state, fan_state } = body;
-  const { data, error } = await supabaseAdmin
-    .from("incubator")
-    .update({
-      temperature,
-      humidity,
-      heater_state,
-      mist_state,
-      fan_state,
-      last_seen_at: new Date().toISOString(),
-    })
-    .eq("id", 1)
-    .select(
-      [
-        ...INCUBATOR_FLAGS,
-        ...Object.keys(DEMO_LIMITS),
-        "servo_test",
-        "servo_test_id",
-      ].join(", ")
-    )
-    .maybeSingle();
-  if (error || !data) {
-    return c.json({ error: "Failed to sync incubator" }, 500);
-  }
-
-  return c.json(data);
 });
 
 // Smart Garden: the board reports its drip valve. In auto mode the board's own

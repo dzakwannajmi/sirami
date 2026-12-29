@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
-import { LayoutDashboardIcon, LightbulbIcon, LogOutIcon, MoonIcon, SearchIcon, SunIcon, ThermometerIcon, UsersIcon } from "lucide-react"
+import { LayoutDashboardIcon, LogOutIcon, MoonIcon, SearchIcon, SunIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useTranslations } from "next-intl"
 
@@ -21,7 +21,7 @@ interface CommandItem {
 
 // Lightweight command palette built directly on @base-ui/react/dialog
 // (already a dependency, used by ui/sheet.tsx) instead of pulling in
-// cmdk -- this app only ever needs to jump between 2 pages and run 2
+// cmdk -- this app only ever needs to jump to the dashboard and run 2
 // actions, a fuzzy-search library would be solving a problem this
 // project doesn't have.
 export function CommandMenu() {
@@ -53,24 +53,6 @@ export function CommandMenu() {
       label: t("dashboard"),
       icon: <LayoutDashboardIcon />,
       onSelect: () => router.push("/"),
-    },
-    {
-      id: "leds",
-      label: t("leds"),
-      icon: <LightbulbIcon />,
-      onSelect: () => router.push("/leds"),
-    },
-    {
-      id: "climate",
-      label: t("climate"),
-      icon: <ThermometerIcon />,
-      onSelect: () => router.push("/climate"),
-    },
-    {
-      id: "team",
-      label: t("team"),
-      icon: <UsersIcon />,
-      onSelect: () => router.push("/team"),
     },
   ]
 

@@ -4,12 +4,9 @@ import { useDeviceStatus } from "./useDeviceStatus"
 import { useRelativeSeconds } from "./useRelativeSeconds"
 import { useSensorData } from "./useSensorData"
 
-// How long without a new reading before the device is treated as
-// offline. The ESP32 firmware lives outside this repo, so its real
-// reporting interval isn't known here -- 10 minutes is a placeholder
-// guess, generous enough to not false-positive on a normal send gap.
-// Adjust once Najmi confirms how often the device actually reports.
-const OFFLINE_THRESHOLD_SECONDS = 10 * 60
+// The board is heard from every few seconds, so a minute of silence means it
+// is off or has lost its connection.
+const OFFLINE_THRESHOLD_SECONDS = 60
 
 // Physically-plausible ranges per sensor, used only to flag a reading
 // that looks like a sensor fault (stuck, disconnected, miswired).

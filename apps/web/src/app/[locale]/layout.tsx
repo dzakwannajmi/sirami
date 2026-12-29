@@ -14,7 +14,7 @@ import type { Locale } from "@/lib/i18n/config";
 
 // Inter substitutes for Supabase's proprietary "Circular" typeface --
 // the closest open-source geometric humanist sans, per the Supabase
-// design reference (docs/design-system.md). Replaces the previous
+// design reference. Replaces the previous
 // Noto Sans (body) + Playfair Display (headings, dropped entirely --
 // Supabase has no serif display tier).
 const interSans = Inter({ subsets: ["latin"], variable: "--font-sans" });

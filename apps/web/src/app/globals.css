@@ -55,10 +55,7 @@
      2026, replaces the Anthropic-derived palette above). Najmi asked
      to move off the Anthropic monochrome look to something closer to
      supabase.com: near-white canvas, near-black ink, and exactly ONE
-     signature accent color (emerald) reserved for primary CTAs. See
-     docs/design-system.md for the full source spec and what of it is
-     actually wired in here (a dashboard doesn't need the marketing
-     site's hero/pricing/footer components).
+     signature accent color (emerald) reserved for primary CTAs.
 
      --background/--foreground are the only two tokens changed in
      value from the old palette (cream -> neutral off-white, #141413
