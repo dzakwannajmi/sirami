@@ -1,6 +1,6 @@
 # Sirami
 
-An IoT system for monitoring and controlling plant watering. A web dashboard shows live sensor data and controls a misting pump and a pair of LEDs on an ESP microcontroller.
+An IoT system for monitoring and controlling plant watering. A web dashboard shows live sensor data and controls a drip irrigation pump and a pair of LEDs on an ESP microcontroller.
 
 ## Structure
 

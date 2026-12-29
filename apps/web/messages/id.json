@@ -25,7 +25,7 @@
       "justNow": "baru saja"
     },
     "pumpControl": {
-      "label": "Pompa Misting",
+      "label": "Pompa Drip Emitter",
       "on": "Menyala",
       "off": "Mati",
       "turnOn": "Nyalakan Pompa",
