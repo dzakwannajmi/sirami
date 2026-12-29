@@ -25,7 +25,7 @@
       "justNow": "just now"
     },
     "pumpControl": {
-      "label": "Misting Pump",
+      "label": "Drip Emitter Pump",
       "on": "Running",
       "off": "Off",
       "turnOn": "Turn Pump On",
