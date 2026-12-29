@@ -42,7 +42,6 @@ const METRIC_OPTIONS = [
   { key: "soilMoisture", field: "soil_moisture", unit: "%" },
   { key: "temperature", field: "temperature", unit: "°C" },
   { key: "airHumidity", field: "air_humidity", unit: "%" },
-  { key: "light", field: "light_level", unit: " lux" },
 ] as const
 
 type MetricKey = (typeof METRIC_OPTIONS)[number]["key"]
@@ -82,8 +81,6 @@ export function ChartAreaInteractive() {
     const value = reading[field]
     return value === null ? [] : [{ recorded_at: reading.recorded_at, value }]
   })
-  // No light option when the newest reading has none.
-  const hasLight = historyQuery.data?.at(-1)?.light_level !== null
   const isSample = !historyQuery.isLoading && realData.length < MIN_REAL_POINTS
   const chartData = isSample ? sampleSensorSeries(field, hours, samplePointsFor(hours)) : realData
 
@@ -117,7 +114,7 @@ export function ChartAreaInteractive() {
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="rounded-xl">
-              {METRIC_OPTIONS.filter((option) => hasLight || option.key !== "light").map((option) => (
+              {METRIC_OPTIONS.map((option) => (
                 <SelectItem key={option.key} value={option.key} className="rounded-lg">
                   {t(`sensorCards.${option.key}.label`)}
                 </SelectItem>

@@ -21,7 +21,6 @@ const METRIC_LABEL_KEYS = {
   temperature: "temperature",
   soil_moisture: "soilMoisture",
   air_humidity: "airHumidity",
-  light_level: "light",
 } as const
 
 // Real-time alert bell. Alerts are derived client-side from data

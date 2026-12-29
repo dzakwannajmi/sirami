@@ -9,9 +9,6 @@
       },
       "airHumidity": {
         "label": "Air Humidity"
-      },
-      "light": {
-        "label": "Light"
       }
     },
     "status": {
