@@ -22,6 +22,10 @@ import type { SensorReading } from "@/types/sensor"
 // sensor's real range is known.
 const DEFAULT_DRY_THRESHOLD = 30
 
+// device_status.is_online is only ever set to true, so a board counts as
+// offline once its heartbeat is older than this.
+const OFFLINE_AFTER_SECONDS = 30
+
 // Sparkline history window. Reuses the same 24h query/cache entry
 // ChartAreaInteractive's default range already populates, so this
 // doesn't add a second query for data that's likely already loaded.
@@ -43,9 +47,9 @@ export function SectionCards() {
   const sensorData = sensorQuery.data
   const dryThreshold = deviceQuery.data?.dry_threshold ?? DEFAULT_DRY_THRESHOLD
   const isSoilDry = sensorData != null && sensorData.soil_moisture < dryThreshold
-  const isOnline = deviceQuery.data?.is_online ?? false
   const isPumpOn = deviceQuery.data?.pump_on ?? false
   const secondsSinceLastSeen = useRelativeSeconds(deviceQuery.data?.last_seen_at)
+  const isOnline = secondsSinceLastSeen !== null && secondsSinceLastSeen <= OFFLINE_AFTER_SECONDS
   const history = historyQuery.data ?? []
 
   function formatLastSeen(seconds: number): string {

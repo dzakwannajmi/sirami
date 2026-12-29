@@ -100,7 +100,12 @@
       "count": "Activations",
       "noData": "Not enough pump activity yet"
     },
-    "sampleDataNote": "Sample data, not enough real history yet"
+    "sampleDataNote": "Sample data, not enough real history yet",
+    "wiring": {
+      "title": "Device Wiring",
+      "description": "How the Smart Garden parts are connected.",
+      "open": "Open in Cirkit Designer"
+    }
   },
   "languageSwitcher": {
     "label": "Language",
@@ -109,9 +114,6 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "team": "Team",
-    "leds": "LED Lab",
-    "climate": "Climate",
     "simulation": "Simulation",
     "logout": "Log out",
     "theme": "Toggle theme",
@@ -121,8 +123,7 @@
     "searchPages": "Pages",
     "searchActions": "Actions",
     "settings": "Settings",
-    "notifications": "Notifications",
-    "incubator": "Incubator"
+    "notifications": "Notifications"
   },
   "login": {
     "title": "Welcome Back",
@@ -134,173 +135,5 @@
     "submitting": "Signing in...",
     "showPassword": "Show password",
     "hidePassword": "Hide password"
-  },
-  "team": {
-    "title": "Team",
-    "note": "This page is a preview of the profile card style only, the full team roster isn't in yet."
-  },
-  "simulation": {
-    "title": "Device Simulation",
-    "description": "Live circuit simulation of the Sirami ESP32 setup via Wokwi. Press Play inside the simulation to run it.",
-    "note": "This simulation is embedded from Wokwi (a third-party service), not a built-in Sirami feature. If it doesn't load, open it directly with the button below.",
-    "openInWokwi": "Open in Wokwi",
-    "playHint": "Click Play inside the simulation to run it, it doesn't start automatically."
-  },
-  "leds": {
-    "title": "LED Lab",
-    "description": "Switch each LED on or off, or run a light effect on the ESP8266.",
-    "led1": "LED 1",
-    "led2": "LED 2",
-    "on": "On",
-    "off": "Off",
-    "turnOn": "Turn On",
-    "turnOff": "Turn Off",
-    "followingEffect": "Following the effect",
-    "updateFailed": "Could not update the LEDs",
-    "switches": {
-      "title": "LED Switches",
-      "description": "Each LED has its own switch and brightness slider. Touching either one stops any running effect."
-    },
-    "effects": {
-      "title": "Light Effects",
-      "description": "The ESP8266 runs the selected effect on both LEDs.",
-      "none": {
-        "label": "Manual",
-        "description": "No effect. Use the switches to control each LED."
-      },
-      "alternate_blink": {
-        "label": "Alternate blink",
-        "description": "LED 1 and LED 2 light up in turns."
-      },
-      "sync_blink": {
-        "label": "Sync blink",
-        "description": "Both LEDs blink together."
-      },
-      "breathing_fade": {
-        "label": "Breathing fade",
-        "description": "Both LEDs slowly fade in and out, like breathing."
-      },
-      "swing_fade": {
-        "label": "Swing fade",
-        "description": "LED 1 gets brighter while LED 2 gets dimmer, then the reverse."
-      },
-      "sos": {
-        "label": "SOS",
-        "description": "SOS signal in Morse code, repeated."
-      },
-      "candle": {
-        "label": "Candle",
-        "description": "Random flickering brightness, like a candle flame."
-      }
-    },
-    "brightness": "Brightness",
-    "dim": "Dim",
-    "bright": "Bright",
-    "deviceOffline": "Offline",
-    "offlineNotice": "The ESP8266 is offline, so the switches, sliders and effects are locked. Power the board and connect it to WiFi."
-  },
-  "climate": {
-    "title": "Climate",
-    "description": "Temperature and humidity from the DHT sensor. Every reading is saved in Supabase, so the history stays when the device is off.",
-    "temperature": "Temperature",
-    "humidity": "Humidity",
-    "lastReading": "Last reading",
-    "loading": "Loading...",
-    "noData": "No readings saved yet. Power the device and wait about a minute.",
-    "offlineNotice": "The device has not sent data for a while. The values below are the last saved reading.",
-    "chart": {
-      "title": "History",
-      "description": "Saved readings in the selected range",
-      "metricLabel": "Select metric",
-      "rangeLabel": "Select range",
-      "noData": "No readings in this range yet",
-      "range": {
-        "1h": "1 Hour",
-        "6h": "6 Hours",
-        "24h": "24 Hours"
-      }
-    },
-    "table": {
-      "title": "Recent readings",
-      "description": "The 10 newest saved readings",
-      "time": "Time",
-      "empty": "No readings saved yet"
-    }
-  },
-  "incubator": {
-    "title": "Egg Incubator",
-    "description": "Monitor and control the incubator from your phone.",
-    "temperature": "Temperature",
-    "humidity": "Humidity",
-    "heater": "Heater",
-    "mist": "Mist",
-    "fan": "Fan",
-    "on": "On",
-    "off": "Off",
-    "turnOn": "Turn on",
-    "turnOff": "Turn off",
-    "auto": "Auto",
-    "manual": "Manual",
-    "updateFailed": "Failed to update the incubator",
-    "offlineNotice": "The board is offline, so all controls are locked. Power the board and its WiFi.",
-    "control": {
-      "title": "Control",
-      "autoNote": "The board decides from its sensor.",
-      "manualNote": "You are in control. The heater is still forced off at 39 °C and above."
-    },
-    "servoTest": {
-      "title": "Servo test",
-      "description": "One-time movement starting at 0°. 240° and 360° are total travel there and back, because the servo stops at 180°.",
-      "full": "Full sweep"
-    },
-    "tray": {
-      "title": "Egg tray and phase",
-      "description": "The servo turns the tray on the chosen schedule. The LCD shows the countdown.",
-      "every10s": "Every 10 s (demo)",
-      "every6h": "Every 6 hours",
-      "start": "Start servo",
-      "stop": "Stop servo",
-      "toHatching": "Switch to hatching phase",
-      "toEarly": "Back to early phase",
-      "earlyNote": "Early phase: mist turns on below 50%.",
-      "hatchingNote": "Hatching phase: the servo stops, mist turns on below 70%."
-    },
-    "demo": {
-      "presets": {
-        "normal": {
-          "label": "Ideal",
-          "result": "Everything off"
-        },
-        "cold": {
-          "label": "Cold",
-          "result": "Heater on"
-        },
-        "dry": {
-          "label": "Dry air",
-          "result": "Mist on"
-        },
-        "humid": {
-          "label": "Too humid",
-          "result": "Fan on"
-        },
-        "coldDry": {
-          "label": "Cold and dry",
-          "result": "Heater + mist"
-        },
-        "coldHumid": {
-          "label": "Cold and humid",
-          "result": "Heater + fan"
-        },
-        "hatching": {
-          "label": "Hatching phase",
-          "result": "Mist on, tray still"
-        }
-      },
-      "title": "Demo mode",
-      "badge": "Simulated",
-      "description": "The board uses the slider values instead of its sensor. For presentations.",
-      "start": "Start demo",
-      "stop": "End demo"
-    }
   }
 }

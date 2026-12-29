@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import { EggIcon, LayoutDashboardIcon, LightbulbIcon, ThermometerIcon, UsersIcon } from "lucide-react"
+import { LayoutDashboardIcon } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
@@ -22,10 +22,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const items = [
     { title: t("dashboard"), url: "/", icon: <LayoutDashboardIcon /> },
-    { title: t("leds"), url: "/leds", icon: <LightbulbIcon /> },
-    { title: t("climate"), url: "/climate", icon: <ThermometerIcon /> },
-    { title: t("incubator"), url: "/incubator", icon: <EggIcon /> },
-    { title: t("team"), url: "/team", icon: <UsersIcon /> },
   ]
 
   return (

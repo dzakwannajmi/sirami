@@ -6,7 +6,6 @@ import { supabaseAdmin } from "./lib/supabase/client.js";
 import { sensorRoutes } from "./routes/sensor.js";
 import { controlRoutes } from "./routes/control.js";
 import { deviceRoutes } from "./routes/device.js";
-import { climateRoutes } from "./routes/climate.js";
 
 const port = Number(process.env.PORT ?? 3001);
 const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
@@ -40,7 +39,6 @@ app.get("/health", async (c) => {
 app.route("/sensor", sensorRoutes);
 app.route("/control", controlRoutes);
 app.route("/device", deviceRoutes);
-app.route("/climate", climateRoutes);
 
 app.onError((error, c) => {
   console.error(error);

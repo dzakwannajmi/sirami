@@ -100,7 +100,12 @@
       "count": "Aktivasi",
       "noData": "Belum cukup aktivitas pompa"
     },
-    "sampleDataNote": "Data contoh, riwayat asli belum cukup"
+    "sampleDataNote": "Data contoh, riwayat asli belum cukup",
+    "wiring": {
+      "title": "Rangkaian Alat",
+      "description": "Sambungan komponen Smart Garden.",
+      "open": "Buka di Cirkit Designer"
+    }
   },
   "languageSwitcher": {
     "label": "Bahasa",
@@ -109,9 +114,6 @@
   },
   "nav": {
     "dashboard": "Dasbor",
-    "team": "Tim",
-    "leds": "Lab LED",
-    "climate": "Iklim",
     "simulation": "Simulasi",
     "logout": "Keluar",
     "theme": "Ganti tema",
@@ -121,8 +123,7 @@
     "searchPages": "Halaman",
     "searchActions": "Aksi",
     "settings": "Pengaturan",
-    "notifications": "Notifikasi",
-    "incubator": "Penetas Telur"
+    "notifications": "Notifikasi"
   },
   "login": {
     "title": "Selamat Datang Kembali",
@@ -134,173 +135,5 @@
     "submitting": "Sedang masuk...",
     "showPassword": "Tampilkan password",
     "hidePassword": "Sembunyikan password"
-  },
-  "team": {
-    "title": "Tim",
-    "note": "Halaman ini masih pratinjau tampilan kartu profil, belum berisi data tim yang lengkap."
-  },
-  "simulation": {
-    "title": "Simulasi Perangkat",
-    "description": "Simulasi rangkaian ESP32 Sirami lewat Wokwi. Tekan tombol Play di dalam simulasi untuk menjalankannya.",
-    "note": "Simulasi ini ditampilkan lewat Wokwi (pihak ketiga), bukan fitur bawaan Sirami. Kalau tidak muncul, buka langsung lewat tombol di bawah.",
-    "openInWokwi": "Buka di Wokwi",
-    "playHint": "Klik Play di dalam simulasi untuk menjalankannya, tidak otomatis berjalan."
-  },
-  "leds": {
-    "title": "Lab LED",
-    "description": "Nyalakan atau matikan tiap LED, atau jalankan efek lampu di ESP8266.",
-    "led1": "LED 1",
-    "led2": "LED 2",
-    "on": "Menyala",
-    "off": "Mati",
-    "turnOn": "Nyalakan",
-    "turnOff": "Matikan",
-    "followingEffect": "Mengikuti efek",
-    "updateFailed": "Gagal memperbarui LED",
-    "switches": {
-      "title": "Saklar LED",
-      "description": "Tiap LED punya saklar dan slider kecerahan sendiri. Menyentuh salah satunya menghentikan efek yang sedang berjalan."
-    },
-    "effects": {
-      "title": "Efek Lampu",
-      "description": "ESP8266 menjalankan efek yang dipilih pada kedua LED.",
-      "none": {
-        "label": "Manual",
-        "description": "Tanpa efek. Pakai saklar untuk mengatur tiap LED."
-      },
-      "alternate_blink": {
-        "label": "Kedip bergantian",
-        "description": "LED 1 dan LED 2 menyala bergantian."
-      },
-      "sync_blink": {
-        "label": "Kedip bersamaan",
-        "description": "Kedua LED berkedip bersamaan."
-      },
-      "breathing_fade": {
-        "label": "Fade bernapas",
-        "description": "Kedua LED terang-redup pelan seperti bernapas."
-      },
-      "swing_fade": {
-        "label": "Fade ayunan",
-        "description": "LED 1 makin terang saat LED 2 makin redup, lalu sebaliknya."
-      },
-      "sos": {
-        "label": "SOS",
-        "description": "Sinyal SOS kode Morse, diulang terus."
-      },
-      "candle": {
-        "label": "Lilin",
-        "description": "Kecerahan acak berkelip seperti api lilin."
-      }
-    },
-    "brightness": "Kecerahan",
-    "dim": "Redup",
-    "bright": "Terang",
-    "deviceOffline": "Offline",
-    "offlineNotice": "ESP8266 sedang offline, jadi saklar, slider, dan efek dikunci. Nyalakan board dan sambungkan ke WiFi."
-  },
-  "climate": {
-    "title": "Iklim",
-    "description": "Suhu dan kelembapan dari sensor DHT. Setiap bacaan disimpan di Supabase, jadi riwayatnya tetap ada walau perangkat dimatikan.",
-    "temperature": "Suhu",
-    "humidity": "Kelembapan",
-    "lastReading": "Bacaan terakhir",
-    "loading": "Memuat...",
-    "noData": "Belum ada bacaan tersimpan. Nyalakan perangkat dan tunggu sekitar satu menit.",
-    "offlineNotice": "Perangkat sudah lama tidak mengirim data. Nilai di bawah adalah bacaan terakhir yang tersimpan.",
-    "chart": {
-      "title": "Riwayat",
-      "description": "Bacaan tersimpan pada rentang yang dipilih",
-      "metricLabel": "Pilih metrik",
-      "rangeLabel": "Pilih rentang",
-      "noData": "Belum ada bacaan di rentang ini",
-      "range": {
-        "1h": "1 Jam",
-        "6h": "6 Jam",
-        "24h": "24 Jam"
-      }
-    },
-    "table": {
-      "title": "Bacaan terbaru",
-      "description": "10 bacaan tersimpan terbaru",
-      "time": "Waktu",
-      "empty": "Belum ada bacaan tersimpan"
-    }
-  },
-  "incubator": {
-    "title": "Penetas Telur",
-    "description": "Pantau dan kendalikan inkubator dari HP.",
-    "temperature": "Suhu",
-    "humidity": "Kelembapan",
-    "heater": "Pemanas",
-    "mist": "Mist",
-    "fan": "Kipas",
-    "on": "Menyala",
-    "off": "Mati",
-    "turnOn": "Nyalakan",
-    "turnOff": "Matikan",
-    "auto": "Otomatis",
-    "manual": "Manual",
-    "updateFailed": "Gagal memperbarui inkubator",
-    "offlineNotice": "Board sedang offline, jadi semua tombol dikunci. Nyalakan board dan WiFi-nya.",
-    "control": {
-      "title": "Kontrol",
-      "autoNote": "Board mengatur sendiri berdasarkan sensor.",
-      "manualNote": "Kamu yang mengatur. Pemanas tetap dipaksa mati di 39 °C ke atas."
-    },
-    "servoTest": {
-      "title": "Tes Servo",
-      "description": "Gerakan sekali jalan, mulai dari 0°. 240° dan 360° adalah total gerakan bolak-balik karena servo mentok di 180°.",
-      "full": "Putaran menyeluruh"
-    },
-    "tray": {
-      "title": "Rak telur dan fase",
-      "description": "Servo memutar rak sesuai jadwal yang dipilih. Hitung mundur tampil di LCD.",
-      "every10s": "Tiap 10 detik (demo)",
-      "every6h": "Tiap 6 jam",
-      "start": "Jalankan servo",
-      "stop": "Hentikan servo",
-      "toHatching": "Pindah ke fase menetas",
-      "toEarly": "Kembali ke fase awal",
-      "earlyNote": "Fase awal: mist menyala di bawah 50%.",
-      "hatchingNote": "Fase menetas: servo berhenti, mist menyala di bawah 70%."
-    },
-    "demo": {
-      "presets": {
-        "normal": {
-          "label": "Kondisi ideal",
-          "result": "Semua mati"
-        },
-        "cold": {
-          "label": "Suhu dingin",
-          "result": "Pemanas menyala"
-        },
-        "dry": {
-          "label": "Udara kering",
-          "result": "Mist menyala"
-        },
-        "humid": {
-          "label": "Terlalu lembap",
-          "result": "Kipas menyala"
-        },
-        "coldDry": {
-          "label": "Dingin dan kering",
-          "result": "Pemanas + mist"
-        },
-        "coldHumid": {
-          "label": "Dingin dan lembap",
-          "result": "Pemanas + kipas"
-        },
-        "hatching": {
-          "label": "Fase menetas",
-          "result": "Mist menyala, rak diam"
-        }
-      },
-      "title": "Mode Demo",
-      "badge": "Simulasi",
-      "description": "Board memakai angka dari slider, bukan sensor. Untuk presentasi.",
-      "start": "Mulai demo",
-      "stop": "Akhiri demo"
-    }
   }
 }
