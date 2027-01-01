@@ -17,7 +17,7 @@ function isValidSensorReadingInput(body: unknown): body is SensorReadingInput {
   >;
 
   return (
-    typeof soil_moisture === "number" &&
+    (soil_moisture === null || typeof soil_moisture === "number") &&
     typeof temperature === "number" &&
     typeof air_humidity === "number" &&
     (light_level === undefined || light_level === null || typeof light_level === "number")
@@ -77,7 +77,7 @@ sensorRoutes.post("/", async (c) => {
     return c.json(
       {
         error:
-          "Body must include numeric soil_moisture, temperature, air_humidity, and optional light_level",
+          "Body must include numeric temperature and air_humidity, soil_moisture (number or null), and optional light_level",
       },
       400
     );
@@ -106,7 +106,10 @@ sensorRoutes.post("/", async (c) => {
 
   // A board that runs its own valve rules reports the result through
   // POST /device/valve, so the threshold decision here must not override it.
-  if (!("self_controlled" in body && body.self_controlled === true)) {
+  // A null soil_moisture means the probe is faulty, so there is nothing to
+  // decide from.
+  const selfControlled = "self_controlled" in body && body.self_controlled === true;
+  if (!selfControlled && soil_moisture !== null) {
     await applyAutoPumpDecision(soil_moisture);
   }
 

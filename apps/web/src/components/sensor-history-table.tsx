@@ -143,7 +143,10 @@ export function SensorHistoryTable() {
           {sortIcon(column.getIsSorted())}
         </Button>
       ),
-      cell: ({ getValue }) => `${getValue()}%`,
+      cell: ({ getValue }) => {
+        const value = getValue()
+        return value === null ? "--" : `${value}%`
+      },
     }),
     columnHelper.accessor("air_humidity", {
       header: ({ column }) => (

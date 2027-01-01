@@ -13,6 +13,7 @@
     },
     "status": {
       "dry": "Soil Dry, Needs Watering",
+      "soilError": "Soil sensor error",
       "good": "Condition Good"
     },
     "deviceStatus": {

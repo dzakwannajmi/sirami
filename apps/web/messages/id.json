@@ -13,6 +13,7 @@
     },
     "status": {
       "dry": "Tanah Kering, Perlu Disiram",
+      "soilError": "Sensor tanah error",
       "good": "Kondisi Baik"
     },
     "deviceStatus": {

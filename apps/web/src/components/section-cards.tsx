@@ -46,7 +46,9 @@ export function SectionCards() {
 
   const sensorData = sensorQuery.data
   const dryThreshold = deviceQuery.data?.dry_threshold ?? DEFAULT_DRY_THRESHOLD
-  const isSoilDry = sensorData != null && sensorData.soil_moisture < dryThreshold
+  const isSoilFault = sensorData != null && sensorData.soil_moisture === null
+  const isSoilDry =
+    sensorData?.soil_moisture != null && sensorData.soil_moisture < dryThreshold
   const isPumpOn = deviceQuery.data?.pump_on ?? false
   const secondsSinceLastSeen = useRelativeSeconds(deviceQuery.data?.last_seen_at)
   const isOnline = secondsSinceLastSeen !== null && secondsSinceLastSeen <= OFFLINE_AFTER_SECONDS
@@ -91,17 +93,20 @@ export function SectionCards() {
 
   function formatValue(value: number | null | undefined, unit: string) {
     if (sensorQuery.isLoading) return t("loading")
-    if (sensorQuery.error || value === undefined || value === null) return t("error")
+    if (sensorQuery.error || value === undefined) return t("error")
+    if (value === null) return "--"
     return `${value}${unit}`
   }
 
   return (
     <div className="flex flex-col gap-4 px-4 lg:px-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Badge variant={isSoilDry ? "destructive" : "outline"}>
+        <Badge variant={isSoilDry || isSoilFault ? "destructive" : "outline"}>
           {sensorQuery.isLoading
             ? t("loading")
-            : isSoilDry
+            : isSoilFault
+              ? t("status.soilError")
+              : isSoilDry
               ? t("status.dry")
               : t("status.good")}
         </Badge>
