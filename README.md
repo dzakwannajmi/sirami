@@ -91,7 +91,7 @@ flowchart TD
     G -- No --> I{Soil below start threshold?}
     I -- Yes --> J[Pump on until 60% or 20 s,<br/>then let the water soak for 60 s]
     I -- No --> K[Keep the current state]
-    F --> L[POST /sensor every 5 s<br/>skipped during a sensor fault]
+    F --> L[POST /sensor every 5 s<br/>soil sent as null during a sensor fault]
     H --> L
     J --> L
     K --> L

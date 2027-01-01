@@ -4,7 +4,7 @@
 -- Readings sent by the board through POST /sensor.
 create table if not exists sensor_data (
   id bigint generated always as identity primary key,
-  soil_moisture numeric not null,
+  soil_moisture numeric, -- null when the soil probe reads a fault
   temperature numeric not null,
   air_humidity numeric not null,
   light_level numeric, -- optional, for boards with a light sensor
